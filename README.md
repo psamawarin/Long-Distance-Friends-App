@@ -2,14 +2,14 @@
 
 ## Team and purpose
 - Members:
-1. Rarinthorn Sirivallop 6580229 (reneesirivallop)
-2. Sorawich Pimsen 6681297 (JayPS16)
-3. Samawarin Phakdeewanit 6681338 (psamawarin)
+    1. Rarinthorn Sirivallop 6580229 (reneesirivallop)
+    2. Sorawich Pimsen 6681297 (JayPS16)
+    3. Samawarin Phakdeewanit 6681338 (psamawarin)
 - Intended users and problem: This app is designed for friends or family who live in different cities or countries for work or study and want to stay part of each other's lives.
 
 ## Core workflow and scope
 - Feature 1: A user can sign up, log in, send private invite to another user via username or invite code. Another user can accept or decline the invitation and either users can end the connection.
-- Feature 2: Once connected, users can send small text messages that only their partner can see. User updates apear in timeline sorted by newest first showing in each users local time. (build on feature 1 since users can only see updates once they are connected). A user can have multiple separate connections.
+- Feature 2: Once connected, users can send small text messages that only their partner can see. User updates appear in a timeline sorted by newest first, showing in each user's local time. (Build on feature 1 since users can only see updates once they are connected.) A user can have multiple separate connections.
 - Important behaviour rules: 
     - Only two users can see each other's updates, other logged-in users cannot.
     - A connection is created when the invited user accepts it.
@@ -29,12 +29,106 @@
 - Runtime versions and dependencies: 
     - Python 3.11 or newer, with pip
     - Node.js 20 LTS or newer, with npm
+    - Docker Desktop with Docker Compose
     - PostgreSQL 16
-- Install: [commands and any configuration steps]
-- Run: [commands and how to open/use the application]
-- Test: [commands]
-- Sample data/test accounts: Use non-sensitive test accounts only once the application is implemented.
+    - Backend packages: listed in `backend/requirements.txt`
+    - Frontend packages: listed in `frontend/package.json`
+- Install:
+    1. Clone the repository
+    ```powershell
+    git clone https://github.com/psamawarin/Long-Distance-Friends-App.git
+    cd Long-Distance-Friends-App
+    ```
+    2. Start PostgreSQL with Docker Compose from the repository root:
+    ```powershell
+    docker compose up -d
+    ```
+    3. Backend virtual environment and dependencies:
+
+    **Windows PowerShell**
+    ```powershell
+    cd backend
+    py -3 -m venv venv
+    .\venv\Scripts\Activate.ps1
+    python -m pip install -r requirements.txt
+    Copy-Item .env.example .env
+    flask --app app init-db
+    ```
+
+    **macOS/Linux**
+    ```bash
+    cd backend
+    python3 -m venv venv
+    source venv/bin/activate
+    python -m pip install -r requirements.txt
+    cp .env.example .env
+    flask --app app init-db
+    ```
+
+    4. Frontend dependencies:
+
+    **Windows PowerShell**
+    ```powershell
+    cd ..\frontend
+    npm install
+    ```
+
+    **macOS/Linux**
+    ```bash
+    cd ../frontend
+    npm install
+    ```
+
+- Run:
+    1. In one terminal, start the backend (runs on http://localhost:5001):
+
+    **Windows PowerShell**
+    ```powershell
+    cd backend
+    .\venv\Scripts\Activate.ps1
+    flask --app app run --debug --port 5001
+    ```
+
+    **macOS/Linux**
+    ```bash
+    cd backend
+    source venv/bin/activate
+    flask --app app run --debug --port 5001
+    ```
+
+    2. In a second terminal, start the frontend (runs on http://localhost:5173):
+    ```powershell
+    cd frontend
+    npm run dev
+    ```
+
+    The macOS/Linux equivalent is `cd frontend`.
+
+    3. Open in your browser, `http://localhost:5173`.
+- Test:
+    - Backend tests (access rules, invites, updates):
+
+    **Windows PowerShell**
+    ```powershell
+    cd backend
+    .\venv\Scripts\Activate.ps1
+    pytest
+    ```
+
+    **macOS/Linux**
+    ```bash
+    cd backend
+    source venv/bin/activate
+    pytest
+    ```
+- Sample data/test accounts: Use non-sensitive test accounts and text only. Create test accounts through the sign-up page; do not commit passwords, tokens, local environment files, or other secrets.
+
 
 ## Reused work and limitations
-- Libraries, starter templates, code and assets: [sources and what you changed]
-- Known limitations: [what users should know]
+- Libraries, starter templates, code and assets:
+    - No external starter template or copyrighted asset is currently included.
+    - Backend and frontend dependencies will be documented in `backend/requirements.txt` and `frontend/package.json`.
+- Known limitations:
+    - The initial version supports text updates only. Photos, real-time chat, delayed letters, achievements, group networks, and availability overlap are not included in the scope.
+    - PostgreSQL and Docker Desktop are required for local development.
+    - Time zone display depends on the time zone selected by each user.

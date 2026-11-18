@@ -37,18 +37,29 @@ timeline, with the posting time shown in each user's local time zone.
     - Test multiple connections, unautorized access, declined invites, removed connections, editing or deleting another user's update, and time zone display.
 
 ## Plan review
-[What you changed or confirmed in the suggested plan, and why]  
-We started by reviewing the suggested plan:  
-    - **Reduced scope**: following the feedback, only two user connection and text updates are in the workflow. Sending photos, real-time chat, delayed letters, achievements and group networks are outside the scope.
+We reviewed the suggested plan and adjusted it:
+- **Reduced scope:** the first release focuses on two-user connections and private textupdates. Photos, real-time chat, delayed letters, achievements, group networks, and availability overlap remain outside the scope.
+- **Preserved the dependency order:** authentication comes before invitations, accepted connections come before update access, and backend behaviour is implemented before the matching frontend workflow is validated.
+- **Confirmed the data model:** users, connections, and updates are sufficient for the core workflow. A connection always contains exactly two users, and its status records pending, accepted, declined, or removed states.
+- **Confirmed privacy rules:** only the two users in an accepted connection can view its updates, and only the update owner can edit or delete an update.
+- **Confirmed update rules:** updates are limited to 100 characters, timestamps are stored in UTC, and the frontend converts them to each user's selected time zone.
+
 
 ## Progress and revisions
 - **Completed**
     - Product scope and exclusions documented.
-    - Planned local database setup selected: Docker Compose with PostgreSQL.
+    - Local database setup added with Docker Compose and PostgreSQL 16.
+    - Initial Flask backend, environment-based config (`config.py`), environment template, and health check added.
+    - `users`, `connections`, and `updates` tables created in PostgreSQL with `flask --app app init-db`.
+    - `/api/health` runs a database query, confirming the backend can connect to PostgreSQL.
+    - Database constraints: no self-connections, valid connection statuses, update body 1–100 characters.
+    - Initial Vite/React frontend scaffold added; the Vite dev server proxies `/api` to Flask.
 - **Remaining**
-    - Add application structure and database setup.
     - Implement backend authentication, connections, authorization, and updates.
     - Implement frontend authentication, connections, and timeline.
     - Perform workflow and edge-case validation.
 - **Revisions**
-    - No application code or automated tests were added during the documentation-only phase.
+    - Step 1 review fixed two setup bugs: `pytest` could not import the app (added `pytest.ini`), and the test database had no tables because models were never imported (moved `db` into `models.py`).
+    - Health endpoint moved to `/api/health` so all backend routes share the `/api` prefix used by the frontend proxy.
+    - Connection status values are `pending`, `accepted`, `declined`, and `removed`; removing a connection changes its status rather than deleting the row.
+    - Tests run on in-memory SQLite for speed; PostgreSQL-specific behaviour is checked manually against the Docker database.

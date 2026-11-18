@@ -40,8 +40,11 @@ first and shown in each user's local time. Refer to `README.md` for product deta
 - Ask before making changes that expand scope, alter the data model substantially, or add third-party services.
 
 ## Commands
-- Run: [actual command]
-- Test: [actual command]
+- Database: `docker compose up -d` (repository root), then `flask --app app init-db` in `backend/`
+- Run backend: `flask --app app run --debug --port 5001` in `backend/` (http://localhost:5001)
+- Run frontend: `npm run dev` in `frontend/` (http://localhost:5173, proxies `/api` to the backend)
+- Test: `pytest` in `backend/`; `npm run build` in `frontend/`
+- Health check: `GET /api/health` returns `{"status": "ok", "database": "ok"}` when PostgreSQL is reachable
 
 ## Working and review expectations
 - Read `README.md` and `PLAN.md` before changing scope or architecture.
