@@ -48,18 +48,21 @@ We reviewed the suggested plan and adjusted it:
 ## Progress and revisions
 - **Completed**
     - Product scope and exclusions documented.
-    - Local database setup added with Docker Compose and PostgreSQL 16.
-    - Initial Flask backend, environment-based config (`config.py`), environment template, and health check added.
-    - `users`, `connections`, and `updates` tables created in PostgreSQL with `flask --app app init-db`.
-    - `/api/health` runs a database query, confirming the backend can connect to PostgreSQL.
-    - Database constraints: no self-connections, valid connection statuses, update body 1–100 characters.
-    - Initial Vite/React frontend scaffold added; the Vite dev server proxies `/api` to Flask.
+    - PostgreSQL 16 runs locally with Docker Compose.
+    - Flask backend with environment-based config and a `/api/health` check that queries the database.
+    - `users`, `connections`, and `updates` tables, created with `flask --app app init-db`.
+    - Database rules: no self-connections, valid connection statuses, update body 1–100 characters.
+    - React/Vite frontend scaffold; Vite proxies `/api` to Flask.
+    - Shared login helpers in `access.py` (`@login_required` returns 401), with session and logout tests.
 - **Remaining**
-    - Implement backend authentication, connections, authorization, and updates.
-    - Implement frontend authentication, connections, and timeline.
-    - Perform workflow and edge-case validation.
+    - Sign-up, password hashing, and login/logout endpoints (assigned to teammates).
+    - Connections, access control, and updates backend.
+    - Frontend authentication, connections, and timeline pages.
+    - Full workflow and edge-case testing.
 - **Revisions**
-    - Step 1 review fixed two setup bugs: `pytest` could not import the app (added `pytest.ini`), and the test database had no tables because models were never imported (moved `db` into `models.py`).
-    - Health endpoint moved to `/api/health` so all backend routes share the `/api` prefix used by the frontend proxy.
-    - Connection status values are `pending`, `accepted`, `declined`, and `removed`; removing a connection changes its status rather than deleting the row.
-    - Tests run on in-memory SQLite for speed; PostgreSQL-specific behaviour is checked manually against the Docker database.
+    - Fixed step 1 test setup: added `pytest.ini` and moved `db` into `models.py`.
+    - All backend routes use the `/api` prefix.
+    - Connection statuses are `pending`, `accepted`, `declined`, and `removed`; removing a connection changes its status instead of deleting it.
+    - Tests use in-memory SQLite; PostgreSQL behaviour is checked manually.
+- **Known limitations**
+    - Logout clears the browser's cookie, but a copied session cookie stays valid until `SECRET_KEY` changes.

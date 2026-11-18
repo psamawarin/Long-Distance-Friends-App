@@ -47,9 +47,9 @@
 
     **Windows PowerShell**
     ```powershell
+    py -3 -m venv .venv
+    .\.venv\Scripts\Activate.ps1
     cd backend
-    py -3 -m venv venv
-    .\venv\Scripts\Activate.ps1
     python -m pip install -r requirements.txt
     Copy-Item .env.example .env
     flask --app app init-db
@@ -57,9 +57,9 @@
 
     **macOS/Linux**
     ```bash
+    python3 -m venv .venv
+    source .venv/bin/activate
     cd backend
-    python3 -m venv venv
-    source venv/bin/activate
     python -m pip install -r requirements.txt
     cp .env.example .env
     flask --app app init-db
@@ -84,15 +84,15 @@
 
     **Windows PowerShell**
     ```powershell
+    .\.venv\Scripts\Activate.ps1
     cd backend
-    .\venv\Scripts\Activate.ps1
     flask --app app run --debug --port 5001
     ```
 
     **macOS/Linux**
     ```bash
+    source .venv/bin/activate
     cd backend
-    source venv/bin/activate
     flask --app app run --debug --port 5001
     ```
 
@@ -110,15 +110,15 @@
 
     **Windows PowerShell**
     ```powershell
+    .\.venv\Scripts\Activate.ps1
     cd backend
-    .\venv\Scripts\Activate.ps1
     pytest
     ```
 
     **macOS/Linux**
     ```bash
+    source .venv/bin/activate
     cd backend
-    source venv/bin/activate
     pytest
     ```
 - Sample data/test accounts: Use non-sensitive test accounts and text only. Create test accounts through the sign-up page; do not commit passwords, tokens, local environment files, or other secrets.
