@@ -12,6 +12,7 @@ first and shown in each user's local time. Refer to `README.md` for product deta
 - **.gitignore**: files and local configuration that must not be committed.
 - **docker-compose.yml**: local PostgreSQL.
 - **Backend**
+    - `backend/README.md`: backend setup, configuration, auth helpers, and testing notes.
     - `backend/app.py`: creates the Flask app, loads configuration and registers routes.
     - `backend/config.py`: environment-based application and database configuration.
     - `backend/models.py`: database models and relationships for users, connections, and updates.
