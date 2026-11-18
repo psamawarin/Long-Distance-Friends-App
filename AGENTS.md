@@ -1,19 +1,50 @@
 # Repository instructions
 
 ## Project context
-[Brief purpose and chosen stack. Refer to README.md for product details.]
+A web app that helps long-distance friends stay in touch. A user can invite another
+user, and once the invite is accepted, both users can post, edit, or delete short
+text updates that only their connected friend can see. Updates are sorted newest
+first and shown in each user's local time. Refer to `README.md` for product details.
 
 ## Relevant files
-- [Path]: [its role]
-- [Path]: [its role]
+- **README.md**: product description, feature scope, setup requirements, and known limitations.
+- **PLAN.md**: implementation phases, and project progress.
+- **.gitignore**: files and local configuration that must not be committed.
+- **docker-compose.yml**: local PostgreSQL.
+- **Backend**
+    - `backend/app.py`: creates the Flask app, loads configuration and registers routes.
+    - `backend/config.py`: environment-based application and database configuration.
+    - `backend/models.py`: database models and relationships for users, connections, and updates.
+    - `backend/access.py`: authentication and connection-based authorization checks.
+    - `backend/routes/auth.py`: sign-up, login, logout, and user endpoints.
+    - `backend/routes/connections.py`: invite, accept, delicine, list and remove connections.
+    - `backend/routes/updates.py`: post, edit, delete and list updates.
+    - `backend/tests/`: pytest tests for authentication, access control, connections, and updates.
+    - `backend/requirements.txt`: Python dependencies.
+    - `backend/.env.example`: template for environment variables without secrets.
+- **Frontend**
+    - `frontend/vite.config.js`: Vite settings.
+    - `frontend/src/main.jsx`: frontend entry point and routes.
+    - `frontend/src/api.js`: helper functions for calling backend.
+    - `frontend/src/pages/Login.jsx`: login page
+    - `frontend/src/pages/Signup.jsx`: sign-up page
+    - `frontend/src/pages/Connections.jsx`: invite forms, pending invites, accept/decline invites and current connections.
+    - `frontend/src/pages/Timeline.jsx`: update form and timeline for one connection.
+    - `frontend/src/utils/time.js`: conversion and formatting of UTC timestamps in the user's local timezone.
 
 ## Change boundaries
-[What the assistant may change, what it must preserve, and when it should ask.]
+- Preserve the two-user connection model and private updates.
+- Preserve authorization rules: only connected users can view each other's updates, and users can modify only their own updates.
+- Keep updates at or below 100 characters unless the product requirements are explicitly changed.
+- Keep excluded features out of the initial implementation.
+- Ask before making changes that expand scope, alter the data model substantially, or add third-party services.
 
 ## Commands
 - Run: [actual command]
 - Test: [actual command]
 
 ## Working and review expectations
-[How the assistant should use PLAN.md, keep changes reviewable, and report
-checks, failures and uncertainty for human review.]
+- Read `README.md` and `PLAN.md` before changing scope or architecture.
+- Keep changes focused and update directly related documentation.
+- Use non-sensitive test accounts and content during development.
+- Report validation commands, failures, and known limitations clearly.

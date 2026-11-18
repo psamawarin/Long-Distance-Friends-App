@@ -1,13 +1,17 @@
 # Implementation plan
 
 ## First workflow
-A user signs up, then they can invite a friend. Once the friend accepts, the first user can post a small update. The friend logs in and can see the text update in their timeline, the posting time is shown in both users' local time zones.
+A user signs up, then they can invite a friend. Once the friend accepts, the first
+user can post a small update. The friend logs in and can see the text update in their
+timeline, with the posting time shown in each user's local time zone.
 
-## Steps [Specific change, relevant component and how you will check it]
-1. **Set up project and database**: 
-    - Create the share Github repository. Create `users`, `connections` and `updates` tables in PostgreSQL
-    - Check if backend can connect to database, and the three tables are visible.
-2. **Implement authentication backend**: 
+## Steps
+1. **Set up project and database**
+    - Add the backend and frontend project structure.
+    - Add Docker Compose with PostgreSQL 16 and environment templates.
+    - Create `users`, `connections`, and `updates` tables.
+    - Check that the backend can connect to the database.
+2. **Implement authentication backend**
     - Sign up, sign in, password handling, sessions, and authenticated request checks.
     - Check by creating two test accounts and log in with right credentials, confirm that wrong passwords are rejected and password is not stored in plain text.
 3. **Implement authentication frontend**: 
@@ -33,7 +37,18 @@ A user signs up, then they can invite a friend. Once the friend accepts, the fir
     - Test multiple connections, unautorized access, declined invites, removed connections, editing or deleting another user's update, and time zone display.
 
 ## Plan review
-[What you changed or confirmed in the suggested plan, and why]
+[What you changed or confirmed in the suggested plan, and why]  
+We started by reviewing the suggested plan:  
+    - **Reduced scope**: following the feedback, only two user connection and text updates are in the workflow. Sending photos, real-time chat, delayed letters, achievements and group networks are outside the scope.
 
 ## Progress and revisions
-[Completed steps, remaining work and important changes to the approach]
+- **Completed**
+    - Product scope and exclusions documented.
+    - Planned local database setup selected: Docker Compose with PostgreSQL.
+- **Remaining**
+    - Add application structure and database setup.
+    - Implement backend authentication, connections, authorization, and updates.
+    - Implement frontend authentication, connections, and timeline.
+    - Perform workflow and edge-case validation.
+- **Revisions**
+    - No application code or automated tests were added during the documentation-only phase.
