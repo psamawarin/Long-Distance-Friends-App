@@ -1,7 +1,9 @@
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 
-import { getCurrentUser } from "./api.js";
+import { checkHealth, getCurrentUser } from "./api.js";
+import ErrorBoundary from "./components/ErrorBoundary.jsx";
+import { ERROR_CODES, ErrorPage } from "./components/ErrorScreen.jsx";
 import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
 import Signup from "./pages/Signup.jsx";
@@ -14,6 +16,7 @@ function App() {
   const [page, setPage] = useState("loading");
   const [notice, setNotice] = useState("");
   const [warning, setWarning] = useState("");
+  const [errorCode, setErrorCode] = useState(null);
 
   useEffect(() => {
     getCurrentUser()
@@ -21,11 +24,20 @@ function App() {
         setUser(current);
         setPage(current ? "home" : "login");
       })
-      .catch((err) => {
-        // If the session can't be checked, treat the user as logged out but
-        // keep the pages usable and say why.
-        setWarning(`Could not check your login: ${err.message}`);
-        setPage("login");
+      .catch(async (err) => {
+        if (err.status === 404) {
+          // The login check endpoint doesn't exist yet; keep the pages usable.
+          setWarning(`Could not check your login: ${err.message}`);
+          setPage("login");
+          return;
+        }
+        // Server down or database unreachable -> 503; otherwise the backend broke -> 500.
+        try {
+          await checkHealth();
+          setErrorCode("500");
+        } catch {
+          setErrorCode("503");
+        }
       });
   }, []);
 
@@ -33,6 +45,10 @@ function App() {
     setNotice(message);
     setWarning("");
     setPage(next);
+  }
+
+  if (errorCode) {
+    return <ErrorPage code={errorCode} />;
   }
 
   if (page === "loading") {
@@ -73,8 +89,23 @@ function App() {
   );
 }
 
+// The app lives at "/"; any other address gets the 404 screen. During
+// development, /error/<code> previews each error page (e.g. /error/503).
+function Root() {
+  const path = window.location.pathname;
+  if (path === "/") return <App />;
+
+  const preview = path.match(/^\/error\/(.+)$/);
+  if (import.meta.env.DEV && preview && ERROR_CODES.includes(decodeURIComponent(preview[1]))) {
+    return <ErrorPage code={decodeURIComponent(preview[1])} />;
+  }
+  return <ErrorPage code="404" />;
+}
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <Root />
+    </ErrorBoundary>
   </StrictMode>,
 );

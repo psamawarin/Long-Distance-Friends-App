@@ -128,6 +128,7 @@
 - Libraries, starter templates, code and assets:
     - No external starter template or copyrighted asset is currently included.
     - Backend and frontend dependencies will be documented in `backend/requirements.txt` and `frontend/package.json`.
+    - Design inspiration: the animated ASCII error pages (`frontend/src/components/ErrorScreen.jsx`) were inspired by [Lost In Space 404](https://www.ascii-magic.com/ascii/page-404) by Kailash on ASCII Magic. No art or code was copied.
 - Known limitations:
     - The initial version supports text updates only. Photos, real-time chat, delayed letters, achievements, group networks, and availability overlap are not included in the scope.
     - PostgreSQL and Docker Desktop are required for local development.

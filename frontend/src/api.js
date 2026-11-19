@@ -29,6 +29,9 @@ async function request(path, { method = "GET", body } = {}) {
   return data;
 }
 
+// Resolves when the backend and its database are reachable; throws otherwise.
+export const checkHealth = () => request("/health");
+
 // Auth endpoints (implemented by the backend auth routes).
 export const signup = (username, password, timezone) =>
   request("/auth/signup", { method: "POST", body: { username, password, timezone } });

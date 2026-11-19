@@ -81,3 +81,73 @@ dd {
 .muted {
   color: #656d76;
 }
+
+/* Animated ASCII error screen */
+/* Covers the whole window, ignoring the body's padding and light background. */
+.error-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+  color: #c9d1d9;
+  background: #0d1117;
+  overflow: hidden;
+}
+
+.error-screen h1 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1.25rem;
+  color: #f0f6fc;
+}
+
+.error-screen p {
+  margin: 0 0 1.25rem;
+  color: #8b949e;
+}
+
+.ascii-scene {
+  display: inline-block;
+  margin: 0;
+  text-align: left;
+  font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  /* The scene is 56 columns (about 34em wide) by 15 lines (about 17.5em tall).
+     Pick the largest size that fits both the window's width and its height,
+     leaving about 12rem for the heading, message and button. */
+  font-size: min(28px, calc((100vw - 2rem) / 34), calc((100vh - 12rem) / 17.5));
+  font-size: min(28px, calc((100vw - 2rem) / 34), calc((100dvh - 12rem) / 17.5));
+  line-height: 1.15;
+  white-space: pre;
+}
+
+.a-star { color: #e3b341; }
+.a-digit0 { color: #a371f7; }
+.a-digit1 { color: #79c0ff; }
+.a-digit2 { color: #56d4dd; }
+.a-shade { color: #30363d; }
+.a-bird { color: #f0f6fc; }
+.a-beak { color: #ffa657; }
+.a-letter { color: #e3b341; }
+.a-string { color: #8b949e; }
+.a-gap { color: #ff7b72; font-weight: 700; }
+.a-status { color: #3fb950; }
+.a-ground { color: #30363d; }
+
+.error-action {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  color: #0d1117;
+  background: #56d4dd;
+  border: none;
+  border-radius: 6px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.error-action:hover {
+  background: #79c0ff;
+}
