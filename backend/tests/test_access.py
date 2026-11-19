@@ -16,7 +16,7 @@ from models import User, db
 
 # Endpoints reachable without logging in. Every other /api route must use
 # @login_required; test_api_routes_require_login enforces this.
-PUBLIC_ENDPOINTS = {"health", "auth.signup", "auth.login"}
+PUBLIC_ENDPOINTS = {"health", "auth.signup", "auth.login", "auth.logout"}
 
 probe = Blueprint("probe", __name__, url_prefix="/api/_test")
 

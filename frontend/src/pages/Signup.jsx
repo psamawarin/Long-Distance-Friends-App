@@ -45,6 +45,8 @@ export default function Signup({ onSignedUp, onShowLogin }) {
             autoComplete="username"
             minLength={3}
             maxLength={30}
+            pattern="[A-Za-z0-9_]+"
+            title="3–30 letters, numbers, or underscores"
             required
           />
         </label>
@@ -55,8 +57,9 @@ export default function Signup({ onSignedUp, onShowLogin }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="new-password"
-            minLength={8}
-            maxLength={128}
+            minLength={16}
+            maxLength={64}
+            title="16–64 characters"
             required
           />
         </label>

@@ -1,12 +1,50 @@
 # Development evidence
 
 ## Behaviour checks
-### [Check name]
-- Behaviour being checked: [rule or user task]
-- Expected outcome, written before AI-generated test code: [concrete result]
-- Test reference and command, or manual steps: [how to repeat the check]
-- Actual result: [what happened]
-- Correction and rerun, if needed: [change and subsequent result]
+
+### Protected routes rejects request without login
+- Behaviour being checked: Any routes that needs a login returns a 401 if user is not logged in
+- Expected outcome, written before AI-generated test code: protected routes return 401 for unauthenticated requests.
+- Test reference and command, or manual steps:`backend/tests/test_access.py::test_unauthenticated_request_gets_401` and `test_api_routes_require_login`.  
+```bash
+# run in `backend/`
+pytest tests/test_access.py -v
+```
+- Actual result: both passed
+```bash
+test_unauthenticated_request_gets_401 PASSED 
+test_api_routes_require_login PASSED
+```
+- Correction and rerun, if needed: None
+
+### Session persists and logout ends it
+- Behaviour being checked: A logged in user stays logged in across requests, after loging out they get a 401.
+- Expected outcome, written before AI-generated test code: Maintain persistent sessions when user is logged in, and revoke access when user logs out.
+- Test reference and command, or manual steps: In `backend/tests/test_access.py 
+    - `test_session_persists_across_requests`
+    - `test_logout_invalidates_the_session`
+    - `test_logout_only_affects_that_client`
+    - `test_logout_invalidates_the_session`
+    - `test_logout_only_affects_that_client`
+    - `test_sessions_are_isolated_between_clients`
+```bash
+# run in `backend/`
+pytest tests/test_access.py -v
+```
+- Actual result: 4 failures. One user's login leaked into another's requests, and logout appeared not to work.
+- Correction and rerun, if needed: the cause was `current_user()` caching the user on Flask's `g`,
+  which the test setup shares between requests. Removed the cache and rerun passed.
+
+### Sign up and login rules (currently pending teammates implementation)
+- Behaviour being checked: the agreed upon sign up and login rules
+- Expected outcome, written before AI-generated test code: sign up returns 201 with user and does not log users in. A username is 3-30 characters and case sensitive, it can be letters, numbers, or '_'. A wrong password or username returns a 401. 
+- Test reference and command, or manual steps: In `tests/test_auth.py`
+```bash
+# run in `backend/`
+pytest tests/test_auth.py -v
+```
+- Actual result: Pending 
+- Correction and rerun, if needed: Pending
 
 ## Member contributions
 ### [Student name — each member writes their own entry]

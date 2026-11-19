@@ -103,7 +103,8 @@ user who no longer exists, it clears that session.
 `tests/test_access.py::test_api_routes_require_login` sends an anonymous request
 to every registered `/api` route and fails if any of them doesn't return 401.
 Only the endpoints in its `PUBLIC_ENDPOINTS` set are skipped: `health`,
-`auth.signup` and `auth.login`.
+`auth.signup`, `auth.login` and `auth.logout`. Logout is public, so it also
+works after a session has expired.
 
 Access control is planned for step 6 of [PLAN.md](../PLAN.md). Once it's built,
 two rules must hold:

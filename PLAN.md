@@ -56,6 +56,7 @@ We reviewed the suggested plan and adjusted it:
     - React/Vite frontend scaffold; Vite proxies `/api` to Flask.
     - Shared login helpers in `access.py` (`@login_required` returns 401), with session and logout tests.
     - Frontend skeleton for step 3: `api.js`, login, sign-up, and home pages (waiting on the auth endpoints to test end to end).
+    - Auth endpoint tests in `tests/test_auth.py`, skipped until the `auth` blueprint exists.
 - **Remaining**
     - Sign-up, password hashing, and login/logout endpoints (assigned to teammates).
     - Connections, access control, and updates backend.
@@ -66,5 +67,12 @@ We reviewed the suggested plan and adjusted it:
     - All backend routes use the `/api` prefix.
     - Connection statuses are `pending`, `accepted`, `declined`, and `removed`; removing a connection changes its status instead of deleting it.
     - Tests use in-memory SQLite; PostgreSQL behaviour is checked manually.
+    - Agreed auth rules (checked by `tests/test_auth.py`):
+        - Usernames: 3–30 letters, numbers, or `_` and are case-sensitive, so `Alice` and `alice` are different users.
+        - Passwords: 16–64 characters, stored only as a salted hash.
+        - Time zones: must be a valid IANA name (e.g. `Asia/Bangkok`).
+        - Sign-up returns 201 with the user but does not log them in. They log in next and land on the home page.
+        - Logout is public, so it works even after a session has expired.
+        - Wrong password and unknown username return the same 401 message.
 - **Known limitations**
     - Logout clears the browser's cookie, but a copied session cookie stays valid until `SECRET_KEY` changes.
