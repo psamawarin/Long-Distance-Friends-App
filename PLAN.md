@@ -16,6 +16,7 @@ timeline, with the posting time shown in each user's local time zone.
     - Check by creating two test accounts and log in with right credentials, confirm that wrong passwords are rejected and password is not stored in plain text.
 3. **Implement authentication frontend**: 
     - Add sign up/sign in forms and a time zone selector. Add loading states, and error messages.
+    - Sign-up does not log the user in; they then log in and land on a home page showing their info and connections list.
     - Check by trying to sign up and log in through the browser
 4. **Implement invitation backend**: 
     - Support sending, accepting, declining, duplicate-invite prevention.
@@ -54,6 +55,7 @@ We reviewed the suggested plan and adjusted it:
     - Database rules: no self-connections, valid connection statuses, update body 1–100 characters.
     - React/Vite frontend scaffold; Vite proxies `/api` to Flask.
     - Shared login helpers in `access.py` (`@login_required` returns 401), with session and logout tests.
+    - Frontend skeleton for step 3: `api.js`, login, sign-up, and home pages (waiting on the auth endpoints to test end to end).
 - **Remaining**
     - Sign-up, password hashing, and login/logout endpoints (assigned to teammates).
     - Connections, access control, and updates backend.

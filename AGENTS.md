@@ -28,7 +28,8 @@ first and shown in each user's local time. Refer to `README.md` for product deta
     - `frontend/src/main.jsx`: frontend entry point and routes.
     - `frontend/src/api.js`: helper functions for calling backend.
     - `frontend/src/pages/Login.jsx`: login page
-    - `frontend/src/pages/Signup.jsx`: sign-up page
+    - `frontend/src/pages/Signup.jsx`: sign-up page; after sign-up the user is sent to log in
+    - `frontend/src/pages/Home.jsx`: page shown after login with the user's info and connections list
     - `frontend/src/pages/Connections.jsx`: invite forms, pending invites, accept/decline invites and current connections.
     - `frontend/src/pages/Timeline.jsx`: update form and timeline for one connection.
     - `frontend/src/utils/time.js`: conversion and formatting of UTC timestamps in the user's local timezone.
