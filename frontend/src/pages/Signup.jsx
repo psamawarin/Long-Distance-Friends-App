@@ -57,9 +57,9 @@ export default function Signup({ onSignedUp, onShowLogin }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="new-password"
-            minLength={16}
+            minLength={8}
             maxLength={64}
-            title="16–64 characters"
+            title="8–64 characters"
             required
           />
         </label>

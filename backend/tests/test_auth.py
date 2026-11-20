@@ -12,7 +12,7 @@ Agreed contract:
 - Errors: 400 invalid input, 401 bad credentials, 409 username taken,
   all as {"error": "..."}
 - Usernames are 3-30 characters of letters, digits, and underscores, and are
-  case-sensitive; passwords must be 16-64 characters
+  case-sensitive; passwords must be 8-64 characters
 """
 
 import pytest
@@ -147,7 +147,7 @@ def test_invalid_usernames_are_rejected(client, username):
 
 
 @needs_signup
-@pytest.mark.parametrize("length", [16, 64])
+@pytest.mark.parametrize("length", [8, 64])
 def test_password_length_limits_are_inclusive(client, length):
     assert signup(client, "test_alice", password="x" * length).status_code == 201
 
@@ -158,14 +158,14 @@ def test_password_length_limits_are_inclusive(client, length):
     [
         {"password": PASSWORD, "timezone": "UTC"},  # missing username
         {"username": "test_alice", "timezone": "UTC"},  # missing password
-        {"username": "test_alice", "password": "x" * 15, "timezone": "UTC"},
+        {"username": "test_alice", "password": "x" * 7, "timezone": "UTC"},
         {"username": "test_alice", "password": "x" * 65, "timezone": "UTC"},
         {"username": "test_alice", "password": PASSWORD, "timezone": "Not/AZone"},
     ],
     ids=[
         "missing-username",
         "missing-password",
-        "15-char-password",
+        "7-char-password",
         "65-char-password",
         "invalid-timezone",
     ],

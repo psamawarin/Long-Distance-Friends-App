@@ -69,7 +69,7 @@ We reviewed the suggested plan and adjusted it:
     - Tests use in-memory SQLite; PostgreSQL behaviour is checked manually.
     - Agreed auth rules (checked by `tests/test_auth.py`):
         - Usernames: 3–30 letters, numbers, or `_` and are case-sensitive, so `Alice` and `alice` are different users.
-        - Passwords: 16–64 characters, stored only as a salted hash.
+        - Passwords: 8–64 characters, stored only as a salted hash.
         - Time zones: must be a valid IANA name (e.g. `Asia/Bangkok`).
         - Sign-up returns 201 with the user but does not log them in. They log in next and land on the home page.
         - Logout is public, so it works even after a session has expired.
