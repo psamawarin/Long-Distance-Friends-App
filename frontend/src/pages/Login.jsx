@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { login } from "../api.js";
+import AuthLayout from "../components/AuthLayout.jsx";
 
 export default function Login({ notice, warning, onLoggedIn, onShowSignup }) {
   const [username, setUsername] = useState("");
@@ -22,8 +23,12 @@ export default function Login({ notice, warning, onLoggedIn, onShowSignup }) {
   }
 
   return (
-    <main className="card">
-      <h1>Log in</h1>
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Log in to see what your friends are up to."
+      bubbleLabel="Stay connected!"
+      bubbleText="Good to see you again!"
+    >
       {notice && <p className="notice">{notice}</p>}
       {warning && <p className="error" role="alert">{warning}</p>}
       <form onSubmit={handleSubmit}>
@@ -47,16 +52,16 @@ export default function Login({ notice, warning, onLoggedIn, onShowSignup }) {
           />
         </label>
         {error && <p className="error" role="alert">{error}</p>}
-        <button type="submit" disabled={loading}>
+        <button type="submit" className="auth-submit" disabled={loading}>
           {loading ? "Logging in…" : "Log in"}
         </button>
       </form>
-      <p>
-        No account yet?{" "}
+      <p className="auth-switch">
+        New here?{" "}
         <button type="button" className="link" onClick={onShowSignup}>
-          Sign up
+          Create an account
         </button>
       </p>
-    </main>
+    </AuthLayout>
   );
 }

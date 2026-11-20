@@ -8,6 +8,9 @@
 
   /* Neck shimmer */
   --purple: #674380;        /* headings and highlights; 7.9:1 */
+  --purple-dark: #4f2f66;   /* sign-up/login button; white text 10.6:1 */
+  --purple-border: #9c7ab8; /* sign-up/login input borders; 3.3:1 on cream */
+  --cream: #faf6f0;         /* warm off-white for the sign-up/login pages */
   --green: #5c9e6b;         /* success backgrounds and borders (3.2:1, not for text) */
   --green-text: #3f7a4e;    /* success text; 5.1:1 */
 
@@ -27,7 +30,6 @@
 
 body {
   margin: 0;
-  padding: 2rem 1rem;
   background: var(--grey-50);
 }
 
@@ -37,8 +39,10 @@ h2 {
 }
 
 .card {
+  box-sizing: border-box;
+  width: calc(100% - 2rem);
   max-width: 28rem;
-  margin: 0 auto;
+  margin: 2rem auto;
   padding: 1.5rem;
   background: #fff;
   border: 1px solid var(--grey-200);
@@ -141,6 +145,194 @@ dd {
 
 .muted {
   color: var(--grey-600);
+}
+
+/* Sign-up and login: two columns, form on the left, pigeon mascot on the right */
+.auth-page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--cream);
+  overflow: hidden;
+}
+
+.auth-brand {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.5rem;
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--navy);
+}
+
+.auth-form-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5rem 1.5rem 3rem;
+}
+
+.auth-form {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.auth-form h1 {
+  margin: 0 0 0.25rem;
+  font-size: 2rem;
+  line-height: 1.2;
+  color: var(--navy);
+}
+
+.auth-subtitle {
+  margin: 0;
+  color: var(--grey-600);
+}
+
+/* Thin line with the envelope doodle in the middle */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  color: var(--purple-border);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--purple-border);
+  opacity: 0.6;
+}
+
+.auth-doodle {
+  width: 28px;
+  height: 20px;
+  transform: rotate(-8deg);
+}
+
+.auth-form form {
+  gap: 1rem;
+}
+
+.auth-form input,
+.auth-form select {
+  padding: 0.65rem 0.8rem;
+  background: #fff;
+  border: 1.5px solid var(--purple-border);
+  border-radius: 10px;
+}
+
+.auth-form input:focus-visible,
+.auth-form select:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 1px;
+}
+
+.field-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--grey-600);
+}
+
+.auth-form button.auth-submit {
+  width: 100%;
+  padding: 0.75rem;
+  font-weight: 600;
+  background: var(--purple-dark);
+  border-radius: 10px;
+}
+
+.auth-form button.auth-submit:hover:not(:disabled) {
+  background: var(--purple);
+}
+
+.auth-form button.link {
+  color: var(--purple);
+}
+
+.auth-switch {
+  margin: 1.25rem 0 0;
+  text-align: center;
+  color: var(--grey-600);
+}
+
+.auth-mascot-col {
+  --pigeon-size: min(30rem, 42vw);
+  position: relative;
+  min-height: 32rem;
+}
+
+/* Placed relative to the pigeon's size so the tail always points at its head. */
+.speech-bubble {
+  position: absolute;
+  right: calc(var(--pigeon-size) * 0.3);
+  bottom: calc(var(--pigeon-size) * 1.08);
+  max-width: 19rem;
+  padding: 1.5rem 1.75rem;
+  background: var(--purple-dark);
+  border-radius: 28px;
+  box-shadow: 0 10px 24px rgb(79 47 102 / 0.25);
+}
+
+/* Tail pointing down towards the pigeon */
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  right: 3.5rem;
+  bottom: -8px;
+  width: 24px;
+  height: 24px;
+  background: var(--purple-dark);
+  transform: rotate(45deg) skew(10deg, 10deg);
+}
+
+/* Light lavender label (matches the pigeon's eye highlights); 8.6:1 on the bubble */
+.speech-label {
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #e8e2ea;
+}
+
+.speech-text {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* Tilted and cut off by the bottom-right edge, as if peeking in */
+.auth-pigeon {
+  position: absolute;
+  right: -4rem;
+  bottom: -5rem;
+  width: var(--pigeon-size);
+  height: auto;
+  transform: rotate(-12deg);
+}
+
+/* Phones and narrow windows: one column, no mascot */
+@media (max-width: 800px) {
+  .auth-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-mascot-col {
+    display: none;
+  }
+
+  .auth-form h1 {
+    font-size: 1.6rem;
+  }
 }
 
 /* Animated ASCII error screen */

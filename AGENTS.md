@@ -32,6 +32,7 @@ first and shown in each user's local time. Refer to `README.md` for product deta
     - `frontend/src/pages/Home.jsx`: page shown after login with the user's info and connections list
     - `frontend/src/pages/Connections.jsx`: invite forms, pending invites, accept/decline invites and current connections.
     - `frontend/src/pages/Timeline.jsx`: update form and timeline for one connection.
+    - `frontend/src/components/AuthLayout.jsx`: shared two-column sign-up/login layout with the speech bubble; `Pigeon.jsx` is the SVG mascot
     - `frontend/src/components/ErrorScreen.jsx`: animated ASCII error pages (404, 403, 500, 503, and crashes via `ErrorBoundary.jsx`); preview with `/error/<code>` in development
     - `frontend/src/utils/time.js`: conversion and formatting of UTC timestamps in the user's local timezone.
 

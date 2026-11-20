@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 
 import { signup } from "../api.js";
+import AuthLayout from "../components/AuthLayout.jsx";
 
 function browserTimeZone() {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
@@ -34,8 +35,12 @@ export default function Signup({ onSignedUp, onShowLogin }) {
   }
 
   return (
-    <main className="card">
-      <h1>Sign up</h1>
+    <AuthLayout
+      title="Connect with your friends"
+      subtitle="Create your free account."
+      bubbleLabel="Stay connected!"
+      bubbleText="Nice to meet you :D"
+    >
       <form onSubmit={handleSubmit}>
         <label>
           Username
@@ -60,9 +65,15 @@ export default function Signup({ onSignedUp, onShowLogin }) {
             minLength={8}
             maxLength={64}
             title="8–64 characters"
+            aria-describedby="password-hint"
             required
           />
+          <span id="password-hint" className="field-hint">
+            8–64 characters.
+          </span>
         </label>
+
+        {/* Required by the backend; preselected to the browser's time zone. */}
         <label>
           Time zone
           <select value={timezone} onChange={(e) => setTimezone(e.target.value)}>
@@ -73,17 +84,18 @@ export default function Signup({ onSignedUp, onShowLogin }) {
             ))}
           </select>
         </label>
+
         {error && <p className="error" role="alert">{error}</p>}
-        <button type="submit" disabled={loading}>
+        <button type="submit" className="auth-submit" disabled={loading}>
           {loading ? "Creating account…" : "Create account"}
         </button>
       </form>
-      <p>
+      <p className="auth-switch">
         Already have an account?{" "}
         <button type="button" className="link" onClick={onShowLogin}>
           Log in
         </button>
       </p>
-    </main>
+    </AuthLayout>
   );
 }
