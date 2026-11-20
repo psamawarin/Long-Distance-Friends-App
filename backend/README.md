@@ -58,7 +58,7 @@ To check that the API is up, call `GET /api/health`. It returns
 | `config.py` | Settings read from environment variables, plus session cookie settings |
 | `models.py` | `db`, `User`, `Connection`, `Update`, and database constraints |
 | `access.py` | Shared session helpers and the `@login_required` decorator |
-| `routes/auth.py` | Login, logout, and current-user endpoints (sign-up to be added) |
+| `routes/auth.py` | Sign-up, login, logout, and current-user endpoints |
 | `routes/` (planned) | `connections.py`, `updates.py` |
 | `tests/` | pytest suite |
 
@@ -78,7 +78,11 @@ To check that the API is up, call `GET /api/health`. It returns
 | `POST /api/auth/login` | 200 + user | 400 body isn't JSON or fields missing; 401 `Invalid username or password` |
 | `POST /api/auth/logout` | 204 | none; public, so it works even after a session has expired |
 | `GET /api/auth/me` | 200 + user | 401 not logged in |
-| `POST /api/auth/signup` | not built yet | |
+| `POST /api/auth/signup` | 201 + user (does not log in) | 400 invalid or missing username, password, or time zone; 409 username taken |
+
+Sign-up rules: usernames are 3–30 letters, numbers, or `_` and case-sensitive;
+passwords are 8–64 characters; the time zone is required and must be an exact
+IANA name such as `Asia/Bangkok`.
 
 - The user object is `{id, username, timezone, created_at}`, with `created_at` in UTC
   (ISO 8601). It never includes the password hash.
