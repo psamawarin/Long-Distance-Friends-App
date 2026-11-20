@@ -4,6 +4,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from config import Config
 from models import db
+from routes.auth import bp as auth_bp
 
 
 def create_app(config_overrides: dict[str, object] | None = None) -> Flask:
@@ -12,6 +13,7 @@ def create_app(config_overrides: dict[str, object] | None = None) -> Flask:
     if config_overrides:
         app.config.update(config_overrides)
     db.init_app(app)
+    app.register_blueprint(auth_bp)
 
     @app.cli.command("init-db")
     def init_db() -> None:

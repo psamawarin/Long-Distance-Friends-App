@@ -58,7 +58,8 @@ To check that the API is up, call `GET /api/health`. It returns
 | `config.py` | Settings read from environment variables, plus session cookie settings |
 | `models.py` | `db`, `User`, `Connection`, `Update`, and database constraints |
 | `access.py` | Shared session helpers and the `@login_required` decorator |
-| `routes/` | Planned API blueprints: `auth.py`, `connections.py`, `updates.py` |
+| `routes/auth.py` | Login, logout, and current-user endpoints (sign-up to be added) |
+| `routes/` (planned) | `connections.py`, `updates.py` |
 | `tests/` | pytest suite |
 
 ## Data model
@@ -70,6 +71,23 @@ To check that the API is up, call `GET /api/health`. It returns
   - The database rejects a connection between a user and themselves.
 - **Update:** a 1–100 character `body`, belonging to an author and a connection.
   Timestamps are stored in UTC, and the frontend converts them to each user's time zone.
+
+## Auth endpoints
+| Method and path | Success | Errors |
+|---|---|---|
+| `POST /api/auth/login` | 200 + user | 400 body isn't JSON or fields missing; 401 `Invalid username or password` |
+| `POST /api/auth/logout` | 204 | none; public, so it works even after a session has expired |
+| `GET /api/auth/me` | 200 + user | 401 not logged in |
+| `POST /api/auth/signup` | not built yet | |
+
+- The user object is `{id, username, timezone, created_at}`, with `created_at` in UTC
+  (ISO 8601). It never includes the password hash.
+- Login matches usernames exactly, because usernames are case-sensitive.
+- A wrong password and an unknown username get the same message and take the same
+  time to answer, so login doesn't reveal which usernames exist.
+- A login lasts until the browser is closed (Flask's default session cookie).
+- In production, set `SESSION_COOKIE_SECURE=True` so the cookie is only sent over
+  HTTPS. Leave it off locally, because the dev servers use plain HTTP.
 
 ## Authentication
 Sessions use Flask's signed cookie, which holds only the user's id. The cookie is

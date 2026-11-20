@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 
 from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import check_password_hash
 
 db = SQLAlchemy()
 
@@ -23,6 +24,22 @@ class User(db.Model):
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utc_now)
 
     updates = db.relationship("Update", back_populates="author")
+
+    def check_password(self, password: str) -> bool:
+        return check_password_hash(self.password_hash, password)
+
+    def to_dict(self) -> dict[str, object]:
+        """Public fields only; never includes the password hash."""
+        created_at = self.created_at
+        if created_at is not None and created_at.tzinfo is None:
+            # SQLite drops the time zone; stored values are always UTC.
+            created_at = created_at.replace(tzinfo=timezone.utc)
+        return {
+            "id": self.id,
+            "username": self.username,
+            "timezone": self.timezone,
+            "created_at": created_at.isoformat() if created_at else None,
+        }
 
 
 class Connection(db.Model):
