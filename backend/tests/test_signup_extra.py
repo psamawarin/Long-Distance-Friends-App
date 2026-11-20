@@ -37,13 +37,23 @@ def test_non_string_values_get_400_not_a_crash(client, overrides):
     assert User.query.count() == 0
 
 
-@pytest.mark.parametrize("timezone", ["", "../etc/passwd", "Europe", "/UTC"])
+@pytest.mark.parametrize(
+    "timezone", ["", "../etc/passwd", "Europe", "/UTC", "utc", "asia/bangkok", " UTC"]
+)
 def test_odd_timezone_strings_get_400_not_a_crash(client, timezone):
     response = signup_raw(client, valid_payload(timezone=timezone))
 
     assert response.status_code == 400
     assert "error" in response.json
     assert User.query.count() == 0
+
+
+@pytest.mark.parametrize("timezone", ["UTC", "Asia/Bangkok", "America/Argentina/Buenos_Aires"])
+def test_exact_iana_timezones_are_accepted_and_stored_as_sent(client, timezone):
+    response = signup_raw(client, valid_payload(timezone=timezone))
+
+    assert response.status_code == 201
+    assert response.json["timezone"] == timezone
 
 
 @pytest.mark.parametrize("body", [[], "just a string", 42])

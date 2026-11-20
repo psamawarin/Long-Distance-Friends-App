@@ -161,6 +161,7 @@ def test_password_length_limits_are_inclusive(client, length):
         {"username": "test_alice", "password": "x" * 7, "timezone": "UTC"},
         {"username": "test_alice", "password": "x" * 65, "timezone": "UTC"},
         {"username": "test_alice", "password": PASSWORD, "timezone": "Not/AZone"},
+        {"username": "test_alice", "password": PASSWORD},  # time zone is required
     ],
     ids=[
         "missing-username",
@@ -168,6 +169,7 @@ def test_password_length_limits_are_inclusive(client, length):
         "7-char-password",
         "65-char-password",
         "invalid-timezone",
+        "missing-timezone",
     ],
 )
 def test_invalid_signup_is_rejected(client, payload):
