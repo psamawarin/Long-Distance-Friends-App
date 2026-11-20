@@ -1,12 +1,39 @@
+/* Pigeon-inspired palette. Contrast ratios are against white unless noted. */
 :root {
+  /* Feathers: deep body blues */
+  --navy: #13294f;          /* headers, dark backgrounds; white text 14.4:1 */
+  --navy-deep: #08345d;     /* hover state for primary buttons */
+  --blue: #0d5b8b;          /* primary buttons and links; 7.3:1 */
+  --blue-bright: #0183c1;   /* focus outlines and large accents only (4.2:1) */
+
+  /* Neck shimmer */
+  --purple: #674380;        /* headings and highlights; 7.9:1 */
+  --green: #5c9e6b;         /* success backgrounds and borders (3.2:1, not for text) */
+  --green-text: #3f7a4e;    /* success text; 5.1:1 */
+
+  /* Pigeon greys */
+  --grey-50: #f3f4f7;       /* page background */
+  --grey-200: #d5d9e0;      /* borders */
+  --grey-600: #5b6573;      /* muted text; 5.9:1 */
+
+  /* Eye and warnings */
+  --orange: #e07b39;        /* tiny accents only */
+  --red: #b42318;           /* error text; 6.6:1 */
+
   font-family: system-ui, sans-serif;
-  color: #1f2328;
-  background: #f6f7f9;
+  color: var(--navy);
+  background: var(--grey-50);
 }
 
 body {
   margin: 0;
   padding: 2rem 1rem;
+  background: var(--grey-50);
+}
+
+h1,
+h2 {
+  color: var(--purple);
 }
 
 .card {
@@ -14,7 +41,8 @@ body {
   margin: 0 auto;
   padding: 1.5rem;
   background: #fff;
-  border: 1px solid #d8dde3;
+  border: 1px solid var(--grey-200);
+  border-top: 4px solid var(--navy);
   border-radius: 8px;
 }
 
@@ -36,15 +64,44 @@ button {
   padding: 0.5rem;
 }
 
+input,
+select {
+  color: var(--navy);
+  background: #fff;
+  border: 1px solid var(--grey-200);
+  border-radius: 6px;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--blue-bright);
+  outline-offset: 2px;
+}
+
+button:not(.link):not(.error-action) {
+  color: #fff;
+  background: var(--blue);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:not(.link):not(.error-action):hover:not(:disabled) {
+  background: var(--navy-deep);
+}
+
 button:disabled {
   opacity: 0.6;
+  cursor: default;
 }
 
 button.link {
   padding: 0;
   border: none;
   background: none;
-  color: #0b62d6;
+  color: var(--blue);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -71,20 +128,29 @@ dd {
 }
 
 .error {
-  color: #b42318;
+  color: var(--red);
 }
 
 .notice {
-  color: #1a7f37;
+  padding: 0.5rem 0.75rem;
+  color: var(--green-text);
+  background: #eaf4ec;
+  border-left: 4px solid var(--green);
+  border-radius: 4px;
 }
 
 .muted {
-  color: #656d76;
+  color: var(--grey-600);
 }
 
 /* Animated ASCII error screen */
-/* Covers the whole window, ignoring the body's padding and light background. */
+/* Covers the whole window, ignoring the body's padding and light background.
+   Colours on navy are lightened so they stay readable (ratios against navy). */
 .error-screen {
+  --on-navy-purple: #b79ad0;  /* 5.9:1 */
+  --on-navy-green: #8ccb98;   /* 7.6:1 */
+  --on-navy-muted: #b8c0cc;   /* 7.9:1 */
+
   position: fixed;
   inset: 0;
   display: flex;
@@ -93,20 +159,20 @@ dd {
   justify-content: center;
   padding: 1rem;
   text-align: center;
-  color: #c9d1d9;
-  background: #0d1117;
+  color: var(--grey-50);
+  background: var(--navy);
   overflow: hidden;
 }
 
 .error-screen h1 {
   margin: 1rem 0 0.25rem;
   font-size: 1.25rem;
-  color: #f0f6fc;
+  color: #fff;
 }
 
 .error-screen p {
   margin: 0 0 1.25rem;
-  color: #8b949e;
+  color: var(--on-navy-muted);
 }
 
 .ascii-scene {
@@ -123,25 +189,25 @@ dd {
   white-space: pre;
 }
 
-.a-star { color: #e3b341; }
-.a-digit0 { color: #a371f7; }
-.a-digit1 { color: #79c0ff; }
-.a-digit2 { color: #56d4dd; }
-.a-shade { color: #30363d; }
-.a-bird { color: #f0f6fc; }
-.a-beak { color: #ffa657; }
-.a-letter { color: #e3b341; }
-.a-string { color: #8b949e; }
-.a-gap { color: #ff7b72; font-weight: 700; }
-.a-status { color: #3fb950; }
-.a-ground { color: #30363d; }
+.a-star { color: var(--orange); }
+.a-digit0 { color: var(--on-navy-purple); }
+.a-digit1 { color: var(--blue-bright); }
+.a-digit2 { color: var(--on-navy-green); }
+.a-shade { color: #24406b; }
+.a-bird { color: var(--grey-200); }
+.a-beak { color: var(--orange); }
+.a-letter { color: var(--grey-50); }
+.a-string { color: var(--on-navy-muted); }
+.a-gap { color: #ff8a80; font-weight: 700; }
+.a-status { color: var(--on-navy-green); }
+.a-ground { color: #2f4b78; }
 
 .error-action {
   display: inline-block;
   padding: 0.5rem 1rem;
   font: inherit;
-  color: #0d1117;
-  background: #56d4dd;
+  color: var(--navy);
+  background: var(--grey-50);
   border: none;
   border-radius: 6px;
   text-decoration: none;
@@ -149,5 +215,5 @@ dd {
 }
 
 .error-action:hover {
-  background: #79c0ff;
+  background: var(--grey-200);
 }
