@@ -1,10 +1,33 @@
 from flask import Flask
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
+from werkzeug.exceptions import HTTPException
 
 from config import Config
 from models import db
 from routes.auth import bp as auth_bp
+
+# Short messages used when abort() is called without a description.
+DEFAULT_ERROR_MESSAGES = {
+    400: "bad request",
+    403: "forbidden",
+    404: "not found",
+    405: "method not allowed",
+    409: "conflict",
+}
+
+
+def json_error(error: HTTPException) -> tuple[dict[str, str], int]:
+    """Return errors as {"error": message} JSON instead of Flask's HTML pages.
+
+    abort(403, "message") uses that message; a bare abort(403) or a Flask-raised
+    error (unknown URL, wrong method) gets the short default above.
+    """
+    code = error.code or 500
+    message = error.description
+    if not message or message == type(error).description:
+        message = DEFAULT_ERROR_MESSAGES.get(code, error.name.lower())
+    return {"error": message}, code
 
 
 def create_app(config_overrides: dict[str, object] | None = None) -> Flask:
@@ -14,6 +37,8 @@ def create_app(config_overrides: dict[str, object] | None = None) -> Flask:
         app.config.update(config_overrides)
     db.init_app(app)
     app.register_blueprint(auth_bp)
+    for code in DEFAULT_ERROR_MESSAGES:
+        app.register_error_handler(code, json_error)
 
     @app.cli.command("init-db")
     def init_db() -> None:
