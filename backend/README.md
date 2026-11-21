@@ -54,10 +54,10 @@ To check that the API is up, call `GET /api/health`. It returns
 ## Project layout
 | Path | Contents |
 |---|---|
-| `app.py` | `create_app()`: config, database setup, the `init-db` command, the health route |
+| `app.py` | `create_app()`: config, database setup, JSON error handlers, the `init-db` command, the health route |
 | `config.py` | Settings read from environment variables, plus session cookie settings |
 | `models.py` | `db`, `User`, `Connection`, `Update`, and database constraints |
-| `access.py` | Shared session helpers and the `@login_required` decorator |
+| `access.py` | Shared session helpers, `@login_required`, and the connection and update access checks |
 | `routes/auth.py` | Sign-up, login, logout, and current-user endpoints |
 | `routes/` (planned) | `connections.py`, `updates.py` |
 | `tests/` | pytest suite |
@@ -128,10 +128,56 @@ Only the endpoints in its `PUBLIC_ENDPOINTS` set are skipped: `health`,
 `auth.signup`, `auth.login` and `auth.logout`. Logout is public, so it also
 works after a session has expired.
 
-Access control is planned for step 6 of [PLAN.md](../PLAN.md). Once it's built,
-two rules must hold:
+## Access control
+Two rules must always hold:
 - Only the two users in an accepted connection can see its updates.
 - Only the author of an update can edit or delete it.
+
+`access.py` enforces both through two helpers. Every connection and update route
+should use them instead of checking permissions itself:
+
+```python
+from access import get_connection_for_member, get_own_update, login_required
+
+@bp.get("/api/connections/<int:connection_id>/updates")
+@login_required
+def list_updates(connection_id):
+    connection = get_connection_for_member(connection_id)
+    ...
+
+@bp.patch("/api/updates/<int:update_id>")
+@login_required
+def edit_update(update_id):
+    update = get_own_update(update_id)
+    ...
+```
+
+Both helpers return the object, or stop the request with an error. They read
+`g.user`, so call them only inside `@login_required` routes. The checks run in
+this order:
+
+| Helper | 404 | 403 | 403 |
+|---|---|---|---|
+| `get_connection_for_member(id)` | `Connection not found` | `You are not part of this connection` | `This connection is not active` (pending, declined or removed) |
+| `get_own_update(id)` | `Update not found` | `You can only change your own updates` | `This connection is not active` |
+
+- Use `get_connection_for_member` to read or post updates, and `get_own_update`
+  to edit or delete one.
+- The "not part of this connection" check runs before the status check, so
+  outsiders can't tell whether someone else's connection is pending or removed.
+- When a connection is removed, its updates are kept, but neither user can read
+  or change them any more.
+- Use `<int:...>` in the URL, so a non-numeric id gets 404 before the helper runs.
+- The messages are constants in `access.py` (for example `NOT_IN_CONNECTION`),
+  so tests can check them.
+
+## Errors
+Every API error is JSON: `{"error": "message"}`. `app.py` registers handlers for
+400, 403, 404, 405 and 409.
+- `abort(409, "Already connected")` sends that message.
+- A bare `abort(404)`, an unknown URL or a wrong method gets a short default,
+  such as `"not found"` or `"method not allowed"`.
+- The 401 from `@login_required` uses the same format.
 
 ## Tests
 ```powershell
@@ -143,6 +189,17 @@ Tests use in-memory SQLite, so they don't need Docker. The fixtures in
 `app.test_client()` keeps its own cookies, so use one client per simulated user.
 Use non-sensitive test data such as `test_alice` or `test_bob`.
 
+| File | Covers |
+|---|---|
+| `test_app.py` | health check, models and constraints, JSON error handlers |
+| `test_access.py` | sessions, `@login_required`, and the guard that every `/api` route needs a login |
+| `test_access_connections.py` | `get_connection_for_member` and `get_own_update` |
+| `test_auth.py`, `test_signup_extra.py` | sign-up, login, logout and `/me` |
+
+The access tests create users, connections and updates directly in the
+database, and call the helpers through a small test-only blueprint. They don't
+depend on the invitation or update endpoints.
+
 SQLite doesn't behave exactly like PostgreSQL. For example, SQLite drops the
 time zone from stored timestamps, while PostgreSQL keeps them in UTC. Check
 database-specific behaviour manually against the Docker database.
@@ -151,4 +208,6 @@ database-specific behaviour manually against the Docker database.
 - Logout clears the browser's cookie, but a copy of an old cookie stays valid
   until `SECRET_KEY` changes, because the server keeps no list of sessions.
 - There is no rate limiting on login.
+- A logged-in user who asks for someone else's connection or update gets 403,
+  not 404, so they can tell that the id exists. They learn nothing else about it.
 - There are no migrations yet: `init-db` only creates missing tables.

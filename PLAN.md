@@ -26,7 +26,7 @@ timeline, with the posting time shown in each user's local time zone.
     - Check by having one user send an invite, the other user can see and interact with the invite.
 6. **Implement access control**: 
     - Verify that only connected users can view each other's updates and timeline. Removed connections lose access to the timelines.
-    - Check that an unrelated logged-in user recieves a 403, and both users lose access after the connection is removed.
+    - Check that an unrelated logged-in user receives a 403, and both users lose access after the connection is removed.
 7. **Implement updates backend**: 
     - Add create, read, edit and delete; storing timestamps in UTC.
     - Check that connected users can create and read updates. Only the update owner can edit or delete their message. Updates over the character limit are rejected.
@@ -35,11 +35,11 @@ timeline, with the posting time shown in each user's local time zone.
     - Check that updates appear newest first and timestamps are the correct local time for each user.
 9. **Test edge cases and full workflow**: 
     - Run the whole workflow from start to finish with test accounts and non sensitive data.
-    - Test multiple connections, unautorized access, declined invites, removed connections, editing or deleting another user's update, and time zone display.
+    - Test multiple connections, unauthorized access, declined invites, removed connections, editing or deleting another user's update, and time zone display.
 
 ## Plan review
 We reviewed the suggested plan and adjusted it:
-- **Reduced scope:** the first release focuses on two-user connections and private textupdates. Photos, real-time chat, delayed letters, achievements, group networks, and availability overlap remain outside the scope.
+- **Reduced scope:** the first release focuses on two-user connections and private text updates. Photos, real-time chat, delayed letters, achievements, group networks, and availability overlap remain outside the scope.
 - **Preserved the dependency order:** authentication comes before invitations, accepted connections come before update access, and backend behaviour is implemented before the matching frontend workflow is validated.
 - **Confirmed the data model:** users, connections, and updates are sufficient for the core workflow. A connection always contains exactly two users, and its status records pending, accepted, declined, or removed states.
 - **Confirmed privacy rules:** only the two users in an accepted connection can view its updates, and only the update owner can edit or delete an update.
@@ -54,14 +54,15 @@ We reviewed the suggested plan and adjusted it:
     - `users`, `connections`, and `updates` tables, created with `flask --app app init-db`.
     - Database rules: no self-connections, valid connection statuses, update body 1–100 characters.
     - React/Vite frontend scaffold; Vite proxies `/api` to Flask.
-    - Shared login helpers in `access.py` (`@login_required` returns 401), with session and logout tests.
-    - Frontend skeleton for step 3: `api.js`, login, sign-up, and home pages (waiting on the auth endpoints to test end to end).
-    - Login, logout, and `/me` endpoints in `routes/auth.py`, passing their tests in `tests/test_auth.py`. Sign-up tests stay skipped until sign-up exists.
+    - Step 2: shared login helpers in `access.py` (`@login_required` returns 401), sign-up with hashed passwords, and login, logout, and `/me` endpoints in `routes/auth.py`. Tested in `tests/test_access.py`, `tests/test_auth.py`, and `tests/test_signup_extra.py`.
+    - Step 3: `api.js`, sign-up, login, and home pages, and custom error pages (404, 403, 500, 503).
+    - Step 6: `get_connection_for_member` and `get_own_update` in `access.py`, and JSON error responses in `app.py`. Tested in `tests/test_access_connections.py` and `tests/test_app.py`.
 - **Remaining**
-    - Sign-up and password hashing (assigned to a teammate), then a manual login check against PostgreSQL.
-    - Connections, access control, and updates backend.
-    - Frontend authentication, connections, and timeline pages.
-    - Full workflow and edge-case testing.
+    - Step 4: invitation backend.
+    - Step 5: connection frontend.
+    - Step 7: updates backend, using the step 6 helpers.
+    - Step 8: timeline frontend.
+    - Step 9: full workflow and edge-case testing, including a manual check against PostgreSQL.
 - **Revisions**
     - Fixed step 1 test setup: added `pytest.ini` and moved `db` into `models.py`.
     - All backend routes use the `/api` prefix.
@@ -70,10 +71,18 @@ We reviewed the suggested plan and adjusted it:
     - Agreed auth rules (checked by `tests/test_auth.py`):
         - Usernames: 3–30 letters, numbers, or `_` and are case-sensitive, so `Alice` and `alice` are different users.
         - Passwords: 8–64 characters, stored only as a salted hash.
-        - Time zones: must be a valid IANA name (e.g. `Asia/Bangkok`).
+        - Time zones: required, and must be an exact IANA name (e.g. `Asia/Bangkok`; `utc` or `asia/bangkok` is rejected).
         - Sign-up returns 201 with the user but does not log them in. They log in next and land on the home page.
         - Logout is public, so it works even after a session has expired.
         - Wrong password and unknown username return the same 401 message, and take the same time (an unknown username is checked against a dummy hash).
         - A login lasts until the browser is closed.
+    - Agreed access rules (checked by `tests/test_access_connections.py`):
+        - Only the two users in an accepted connection can use it. Pending, declined, and removed connections return 403.
+        - A user outside the connection gets 403, not 404, and gets the same message whatever the connection's status.
+        - Only an update's author can edit or delete it, and only while the connection is accepted.
+        - Removing a connection keeps its updates, but neither user can read or change them.
+        - Missing connections and updates return 404.
+    - All API errors return JSON: `{"error": "message"}`.
 - **Known limitations**
     - Logout clears the browser's cookie, but a copied session cookie stays valid until `SECRET_KEY` changes.
+    - A 403 for someone else's connection or update reveals that the id exists.
