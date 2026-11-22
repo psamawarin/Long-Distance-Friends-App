@@ -50,3 +50,15 @@ export async function getCurrentUser() {
     throw error;
   }
 }
+
+// A connection looks like { id, status, created_at, requester: {id, username}, recipient: {id, username} }.
+export const listConnections = () => request("/connections");
+
+export const sendInvite = (username) =>
+  request("/connections", { method: "POST", body: { username } });
+
+export const acceptInvite = (id) => request(`/connections/${id}/accept`, { method: "POST" });
+
+export const declineInvite = (id) => request(`/connections/${id}/decline`, { method: "POST" });
+
+export const removeConnection = (id) => request(`/connections/${id}`, { method: "DELETE" });
