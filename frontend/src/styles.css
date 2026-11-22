@@ -147,6 +147,32 @@ dd {
   color: var(--grey-600);
 }
 
+.connection-list {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.connection-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--grey-200);
+  border-radius: 6px;
+}
+
+.connection-row button.button-secondary {
+  color: var(--navy);
+  background: var(--grey-200);
+}
+
+.connection-row button.button-secondary:hover:not(:disabled) {
+  background: #bfc5cf;
+}
+
 /* Sign-up and login: two columns, form on the left, pigeon mascot on the right */
 .auth-page {
   position: relative;
