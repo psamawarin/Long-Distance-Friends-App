@@ -27,6 +27,130 @@ def login(client, username):
     )
 
 
+def test_accept_and_decline_require_login(app):
+    alice = create_user("test_alice")
+    bob = create_user("test_bob")
+    connection = Connection(requester=alice, recipient=bob, status="pending")
+    db.session.add(connection)
+    db.session.commit()
+
+    anonymous = app.test_client()
+
+    assert anonymous.post(
+        f"/api/connections/{connection.id}/accept"
+    ).status_code == 401
+    assert anonymous.post(
+        f"/api/connections/{connection.id}/decline"
+    ).status_code == 401
+
+
+def test_invited_user_can_accept(app):
+    alice = create_user("test_alice")
+    bob = create_user("test_bob")
+    connection = Connection(requester=alice, recipient=bob, status="pending")
+    db.session.add(connection)
+    db.session.commit()
+
+    bob_client = app.test_client()
+    assert login(bob_client, bob.username).status_code == 200
+
+    response = bob_client.post(f"/api/connections/{connection.id}/accept")
+
+    assert response.status_code == 200
+    assert response.json["status"] == "accepted"
+    assert db.session.get(Connection, connection.id).status == "accepted"
+
+
+def test_invited_user_can_decline(app):
+    alice = create_user("test_alice")
+    bob = create_user("test_bob")
+    connection = Connection(requester=alice, recipient=bob, status="pending")
+    db.session.add(connection)
+    db.session.commit()
+
+    bob_client = app.test_client()
+    login(bob_client, bob.username)
+
+    response = bob_client.post(f"/api/connections/{connection.id}/decline")
+
+    assert response.status_code == 200
+    assert response.json["status"] == "declined"
+    assert db.session.get(Connection, connection.id).status == "declined"
+
+
+def test_requester_cannot_accept_or_decline(app):
+    alice = create_user("test_alice")
+    bob = create_user("test_bob")
+    connection = Connection(requester=alice, recipient=bob, status="pending")
+    db.session.add(connection)
+    db.session.commit()
+
+    alice_client = app.test_client()
+    login(alice_client, alice.username)
+
+    accept_response = alice_client.post(
+        f"/api/connections/{connection.id}/accept"
+    )
+    decline_response = alice_client.post(
+        f"/api/connections/{connection.id}/decline"
+    )
+
+    assert accept_response.status_code == 403
+    assert decline_response.status_code == 403
+    assert db.session.get(Connection, connection.id).status == "pending"
+
+
+def test_outside_user_cannot_accept_or_decline(app):
+    alice = create_user("test_alice")
+    bob = create_user("test_bob")
+    carol = create_user("test_carol")
+    connection = Connection(requester=alice, recipient=bob, status="pending")
+    db.session.add(connection)
+    db.session.commit()
+
+    carol_client = app.test_client()
+    login(carol_client, carol.username)
+
+    assert carol_client.post(
+        f"/api/connections/{connection.id}/accept"
+    ).status_code == 403
+    assert carol_client.post(
+        f"/api/connections/{connection.id}/decline"
+    ).status_code == 403
+
+
+def test_missing_connection_cannot_be_accepted_or_declined(app):
+    alice = create_user("test_alice")
+    alice_client = app.test_client()
+    login(alice_client, alice.username)
+
+    assert alice_client.post(
+        "/api/connections/999/accept"
+    ).status_code == 404
+    assert alice_client.post(
+        "/api/connections/999/decline"
+    ).status_code == 404
+
+
+@pytest.mark.parametrize("status", ["accepted", "declined", "removed"])
+def test_non_pending_connection_cannot_be_accepted_or_declined(app, status):
+    alice = create_user("test_alice")
+    bob = create_user("test_bob")
+    connection = Connection(requester=alice, recipient=bob, status=status)
+    db.session.add(connection)
+    db.session.commit()
+
+    bob_client = app.test_client()
+    login(bob_client, bob.username)
+
+    assert bob_client.post(
+        f"/api/connections/{connection.id}/accept"
+    ).status_code == 409
+    assert bob_client.post(
+        f"/api/connections/{connection.id}/decline"
+    ).status_code == 409
+
+
 def test_list_connections_requires_login(client):
     response = client.get("/api/connections")
 
