@@ -122,6 +122,22 @@ pytest tests/test_connections.py -v
 - Actual result: All 20 tests in `test_connections.py` passed. The complete backend suite passed with 130 tests.
 - Correction and rerun, if needed: none
 
+### Removing connections
+- Behaviour being checked: Either member of an accepted connection can remove it, but outsiders cannot remove connections and non-accepted connections cannot be removed.
+- Expected outcome, written before AI-generated test code: Anonymous requests return 401, missing connections return 404, and outside users return 403. Accepted connections are changed to `removed` and remain stored, while pending, declined, or already removed connections return 409.
+- Test reference and command, or manual steps: `backend/tests/test_connections.py`
+    - `test_remove_connection_requires_login`
+    - `test_connection_member_can_remove_accepted_connection`
+    - `test_outside_user_cannot_remove_connection`
+    - `test_only_accepted_connection_can_be_removed`
+    - `test_missing_connection_cannot_be_removed`
+```bash
+# run in backend/
+pytest tests/test_connections.py -v
+```
+- Actual result: All 28 tests in `test_connections.py` passed. The complete backend suite passed with 138 tests.
+- Correction and rerun, if needed: none
+
 ## Member contributions
 ### [Student name — each member writes their own entry]
 - My technical contribution: [what I implemented, tested, debugged or integrated]
