@@ -72,6 +72,24 @@ pytest tests/test_access_connections.py -v
 - Actual result: All 23 passed
 - Correction and rerun, if needed: none
 
+### Sending connection invitations
+- Behaviour being checked: A logged-in user can send an invitation to another user, while invalid, duplicate, pending, accepted, and self-invitations are rejected correctly.
+- Expected outcome, written before AI-generated test code: A valid invitation creates a pending connection. Missing JSON or recipients return 400 or 404, self-invites return 400, and pending or accepted connections in either direction return 409. Declined or removed connections allow a new invitation.
+- Test reference and command, or manual steps: `backend/tests/test_connections.py`
+    - `test_send_invitation_requires_login`
+    - `test_send_invitation_creates_pending_connection`
+    - `test_send_invitation_rejects_invalid_request`
+    - `test_send_invitation_rejects_self`
+    - `test_pending_invitation_is_blocked_in_both_directions`
+    - `test_accepted_connection_is_blocked_in_both_directions`
+    - `test_new_invitation_is_allowed_after_decline_or_removal`
+```bash
+# run in backend/
+pytest tests/test_connections.py -v
+```
+- Actual result: All 8 focused invitation tests passed. The complete backend suite also passed with 118 tests.
+- Correction and rerun, if needed: none
+
 ## Member contributions
 ### [Student name — each member writes their own entry]
 - My technical contribution: [what I implemented, tested, debugged or integrated]
