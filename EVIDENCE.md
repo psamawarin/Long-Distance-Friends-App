@@ -104,6 +104,24 @@ pytest tests/test_connections.py -v
 - Actual result: All 11 tests in `test_connections.py` passed. The complete backend suite passed with 121 tests.
 - Correction and rerun, if needed: none
 
+### Accepting and declining invitations
+- Behaviour being checked: Only the invited user can accept or decline a pending invitation. Missing connections return 404, unauthorized users return 403, and non-pending connections return 409.
+- Expected outcome, written before AI-generated test code: The recipient can change a pending invitation to `accepted` or `declined`. The requester and unrelated users cannot perform those actions. Anonymous requests return 401, missing invitations return 404, and accepted, declined, or removed invitations cannot be accepted or declined again.
+- Test reference and command, or manual steps: `backend/tests/test_connections.py`
+    - `test_accept_and_decline_require_login`
+    - `test_invited_user_can_accept`
+    - `test_invited_user_can_decline`
+    - `test_requester_cannot_accept_or_decline`
+    - `test_outside_user_cannot_accept_or_decline`
+    - `test_missing_connection_cannot_be_accepted_or_declined`
+    - `test_non_pending_connection_cannot_be_accepted_or_declined`
+```bash
+# run in backend/
+pytest tests/test_connections.py -v
+```
+- Actual result: All 20 tests in `test_connections.py` passed. The complete backend suite passed with 130 tests.
+- Correction and rerun, if needed: none
+
 ## Member contributions
 ### [Student name — each member writes their own entry]
 - My technical contribution: [what I implemented, tested, debugged or integrated]
