@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { logout } from "../api.js";
+import Connections from "./Connections.jsx";
 
 export default function Home({ user, onLoggedOut }) {
   const [error, setError] = useState("");
@@ -40,8 +41,7 @@ export default function Home({ user, onLoggedOut }) {
 
       <section>
         <h2>Connections</h2>
-        {/* Filled in once the connections API exists (PLAN.md steps 4–5). */}
-        <p className="muted">No connections yet.</p>
+        <Connections user={user} />
       </section>
     </main>
   );
