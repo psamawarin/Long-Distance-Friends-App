@@ -90,6 +90,20 @@ pytest tests/test_connections.py -v
 - Actual result: All 8 focused invitation tests passed. The complete backend suite also passed with 118 tests.
 - Correction and rerun, if needed: none
 
+### Listing invitations and connections
+- Behaviour being checked: A logged-in user can list sent invitations, received invitations, and accepted connections without seeing unrelated, declined, or removed connections.
+- Expected outcome, written before AI-generated test code: The `GET /api/connections` route returns 401 without login. Pending invitations are separated into sent and received lists, accepted connections appear in the accepted list, and unrelated, declined, or removed connections are excluded.
+- Test reference and command, or manual steps: `backend/tests/test_connections.py`
+    - `test_list_connections_requires_login`
+    - `test_list_connections_separates_pending_and_accepted`
+    - `test_list_connections_excludes_declined_and_removed`
+```bash
+# run in backend/
+pytest tests/test_connections.py -v
+```
+- Actual result: All 11 tests in `test_connections.py` passed. The complete backend suite passed with 121 tests.
+- Correction and rerun, if needed: none
+
 ## Member contributions
 ### [Student name — each member writes their own entry]
 - My technical contribution: [what I implemented, tested, debugged or integrated]
