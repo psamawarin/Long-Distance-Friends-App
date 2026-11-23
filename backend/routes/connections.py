@@ -105,6 +105,22 @@ def decline_invitation(connection_id):
     return _connection_to_dict(connection), 200
 
 
+@bp.delete("/<int:connection_id>")
+@login_required
+def remove_connection(connection_id):
+    connection = db.session.get(Connection, connection_id)
+    if connection is None:
+        abort(404, "Connection not found")
+    if not connection.includes(g.user.id):
+        abort(403, "You are not part of this connection")
+    if connection.status != "accepted":
+        abort(409, "Only accepted connections can be removed")
+
+    connection.status = "removed"
+    db.session.commit()
+    return _connection_to_dict(connection), 200
+
+
 @bp.post("")
 @login_required
 def send_invitation():
