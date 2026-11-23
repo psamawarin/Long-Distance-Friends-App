@@ -27,6 +27,92 @@ def login(client, username):
     )
 
 
+def test_remove_connection_requires_login(app):
+    alice = create_user("test_alice")
+    bob = create_user("test_bob")
+    connection = Connection(requester=alice, recipient=bob, status="accepted")
+    db.session.add(connection)
+    db.session.commit()
+
+    response = app.test_client().delete(
+        f"/api/connections/{connection.id}"
+    )
+
+    assert response.status_code == 401
+    assert db.session.get(Connection, connection.id).status == "accepted"
+
+
+@pytest.mark.parametrize("member", ["requester", "recipient"])
+def test_connection_member_can_remove_accepted_connection(app, member):
+    alice = create_user("test_alice")
+    bob = create_user("test_bob")
+    connection = Connection(requester=alice, recipient=bob, status="accepted")
+    db.session.add(connection)
+    db.session.commit()
+
+    member_user = alice if member == "requester" else bob
+    member_client = app.test_client()
+    login(member_client, member_user.username)
+
+    response = member_client.delete(
+        f"/api/connections/{connection.id}"
+    )
+
+    assert response.status_code == 200
+    assert response.json["status"] == "removed"
+    assert db.session.get(Connection, connection.id) is not None
+    assert db.session.get(Connection, connection.id).status == "removed"
+
+
+def test_outside_user_cannot_remove_connection(app):
+    alice = create_user("test_alice")
+    bob = create_user("test_bob")
+    carol = create_user("test_carol")
+    connection = Connection(requester=alice, recipient=bob, status="accepted")
+    db.session.add(connection)
+    db.session.commit()
+
+    carol_client = app.test_client()
+    login(carol_client, carol.username)
+
+    response = carol_client.delete(
+        f"/api/connections/{connection.id}"
+    )
+
+    assert response.status_code == 403
+    assert db.session.get(Connection, connection.id).status == "accepted"
+
+
+@pytest.mark.parametrize("status", ["pending", "declined", "removed"])
+def test_only_accepted_connection_can_be_removed(app, status):
+    alice = create_user("test_alice")
+    bob = create_user("test_bob")
+    connection = Connection(requester=alice, recipient=bob, status=status)
+    db.session.add(connection)
+    db.session.commit()
+
+    bob_client = app.test_client()
+    login(bob_client, bob.username)
+
+    response = bob_client.delete(
+        f"/api/connections/{connection.id}"
+    )
+
+    assert response.status_code == 409
+    assert db.session.get(Connection, connection.id).status == status
+
+
+def test_missing_connection_cannot_be_removed(app):
+    alice = create_user("test_alice")
+    alice_client = app.test_client()
+    login(alice_client, alice.username)
+
+    response = alice_client.delete("/api/connections/999")
+
+    assert response.status_code == 404
+    assert response.json == {"error": "Connection not found"}
+
+
 def test_accept_and_decline_require_login(app):
     alice = create_user("test_alice")
     bob = create_user("test_bob")
