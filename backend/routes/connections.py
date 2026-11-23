@@ -2,7 +2,7 @@
 
 from datetime import timezone
 
-from flask import Blueprint, g, request
+from flask import Blueprint, abort, g, request
 from sqlalchemy import and_, or_
 from sqlalchemy.exc import IntegrityError
 
@@ -74,6 +74,35 @@ def list_connections():
         "pending_sent": pending_sent,
         "accepted": accepted,
     }, 200
+
+
+def _pending_invitation_for_recipient(connection_id: int) -> Connection:
+    connection = db.session.get(Connection, connection_id)
+    if connection is None:
+        abort(404, "Connection not found")
+    if connection.recipient_id != g.user.id:
+        abort(403, "Only the invited user can accept or decline this invitation")
+    if connection.status != "pending":
+        abort(409, "Invitation is not pending")
+    return connection
+
+
+@bp.post("/<int:connection_id>/accept")
+@login_required
+def accept_invitation(connection_id):
+    connection = _pending_invitation_for_recipient(connection_id)
+    connection.status = "accepted"
+    db.session.commit()
+    return _connection_to_dict(connection), 200
+
+
+@bp.post("/<int:connection_id>/decline")
+@login_required
+def decline_invitation(connection_id):
+    connection = _pending_invitation_for_recipient(connection_id)
+    connection.status = "declined"
+    db.session.commit()
+    return _connection_to_dict(connection), 200
 
 
 @bp.post("")
