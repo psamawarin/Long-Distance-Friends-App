@@ -27,6 +27,66 @@ def login(client, username):
     )
 
 
+def test_list_connections_requires_login(client):
+    response = client.get("/api/connections")
+
+    assert response.status_code == 401
+    assert response.json == {"error": "authentication required"}
+
+
+def test_list_connections_separates_pending_and_accepted(app):
+    alice = create_user("test_alice")
+    bob = create_user("test_bob")
+    carol = create_user("test_carol")
+
+    sent = Connection(requester=alice, recipient=bob, status="pending")
+    received = Connection(requester=carol, recipient=alice, status="pending")
+    accepted = Connection(requester=alice, recipient=bob, status="accepted")
+    unrelated = Connection(requester=bob, recipient=carol, status="accepted")
+    db.session.add_all([sent, received, accepted, unrelated])
+    db.session.commit()
+
+    alice_client = app.test_client()
+    assert login(alice_client, alice.username).status_code == 200
+
+    response = alice_client.get("/api/connections")
+
+    assert response.status_code == 200
+    assert [item["id"] for item in response.json["pending_sent"]] == [sent.id]
+    assert [item["id"] for item in response.json["pending_received"]] == [received.id]
+    assert [item["id"] for item in response.json["accepted"]] == [accepted.id]
+    assert all(
+        item["id"] != unrelated.id
+        for item in (
+            response.json["pending_sent"]
+            + response.json["pending_received"]
+            + response.json["accepted"]
+        )
+    )
+
+
+def test_list_connections_excludes_declined_and_removed(app):
+    alice = create_user("test_alice")
+    bob = create_user("test_bob")
+
+    declined = Connection(requester=alice, recipient=bob, status="declined")
+    removed = Connection(requester=bob, recipient=alice, status="removed")
+    db.session.add_all([declined, removed])
+    db.session.commit()
+
+    alice_client = app.test_client()
+    login(alice_client, alice.username)
+
+    response = alice_client.get("/api/connections")
+
+    assert response.status_code == 200
+    assert response.json == {
+        "pending_received": [],
+        "pending_sent": [],
+        "accepted": [],
+    }
+
+
 def test_send_invitation_requires_login(client):
     response = client.post(
         "/api/connections",
