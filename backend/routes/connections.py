@@ -1,5 +1,7 @@
 """Connection invitation routes."""
 
+from datetime import timezone
+
 from flask import Blueprint, g, request
 from sqlalchemy import and_, or_
 from sqlalchemy.exc import IntegrityError
@@ -17,6 +19,61 @@ def _connection_to_dict(connection: Connection) -> dict[str, object]:
         "recipient_id": connection.recipient_id,
         "status": connection.status,
     }
+
+
+def _connection_list_item(connection: Connection) -> dict[str, object]:
+    created_at = connection.created_at
+    if created_at is not None and created_at.tzinfo is None:
+        created_at = created_at.replace(tzinfo=timezone.utc)
+
+    return {
+        "id": connection.id,
+        "requester": connection.requester.to_dict(),
+        "recipient": connection.recipient.to_dict(),
+        "requester_id": connection.requester_id,
+        "recipient_id": connection.recipient_id,
+        "status": connection.status,
+        "created_at": created_at.isoformat() if created_at else None,
+    }
+
+
+@bp.get("")
+@login_required
+def list_connections():
+    connections = (
+        db.session.execute(
+            db.select(Connection)
+            .where(
+                or_(
+                    Connection.requester_id == g.user.id,
+                    Connection.recipient_id == g.user.id,
+                )
+            )
+            .order_by(Connection.created_at.desc(), Connection.id.desc())
+        )
+        .scalars()
+        .all()
+    )
+
+    pending_received = []
+    pending_sent = []
+    accepted = []
+
+    for connection in connections:
+        item = _connection_list_item(connection)
+        if connection.status == "pending":
+            if connection.recipient_id == g.user.id:
+                pending_received.append(item)
+            else:
+                pending_sent.append(item)
+        elif connection.status == "accepted":
+            accepted.append(item)
+
+    return {
+        "pending_received": pending_received,
+        "pending_sent": pending_sent,
+        "accepted": accepted,
+    }, 200
 
 
 @bp.post("")
