@@ -8,7 +8,7 @@ import {
   sendInvite,
 } from "../api.js";
 
-export default function Connections({ user }) {
+export default function Connections({ user, onOpenTimeline }) {
   const [connections, setConnections] = useState({
     pending_received: [],
     pending_sent: [],
@@ -172,14 +172,24 @@ export default function Connections({ user }) {
             {acceptedConnections.map((connection) => (
               <li className="connection-row" key={connection.id}>
                 <span>{otherPerson(connection).username}</span>
-                <button
-                  type="button"
-                  className="button-secondary"
-                  onClick={() => handleRemove(connection)}
-                  disabled={actionLoading}
-                >
-                  Remove
-                </button>
+                <span className="actions">
+                  {onOpenTimeline && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenTimeline(connection)}
+                    >
+                      Timeline
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="button-secondary"
+                    onClick={() => handleRemove(connection)}
+                    disabled={actionLoading}
+                  >
+                    Remove
+                  </button>
+                </span>
               </li>
             ))}
           </ul>

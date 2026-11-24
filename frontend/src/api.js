@@ -63,3 +63,14 @@ export const acceptInvite = (id) => request(`/connections/${id}/accept`, { metho
 export const declineInvite = (id) => request(`/connections/${id}/decline`, { method: "POST" });
 
 export const removeConnection = (id) => request(`/connections/${id}`, { method: "DELETE" });
+
+export const listUpdates = (connectionId) =>
+  request(`/connections/${connectionId}/updates`);
+
+export const postUpdate = (connectionId, body) =>
+  request(`/connections/${connectionId}/updates`, { method: "POST", body: { body } });
+
+export const editUpdate = (id, body) =>
+  request(`/updates/${id}`, { method: "PUT", body: { body } });
+
+export const deleteUpdate = (id) => request(`/updates/${id}`, { method: "DELETE" });

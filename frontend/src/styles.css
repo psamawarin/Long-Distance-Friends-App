@@ -173,6 +173,75 @@ dd {
   background: #bfc5cf;
 }
 
+.timeline-page form {
+  margin-bottom: 1rem;
+}
+
+.timeline-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 4.5rem;
+  resize: vertical;
+  color: var(--navy);
+  background: #fff;
+  border: 1px solid var(--grey-200);
+  border-radius: 6px;
+  font: inherit;
+  padding: 0.5rem;
+}
+
+.timeline-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.update-counter {
+  font-size: 0.85rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.update-list {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.update-row {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--grey-200);
+  border-radius: 6px;
+}
+
+.update-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.update-body {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.update-row button.button-secondary {
+  color: var(--navy);
+  background: var(--grey-200);
+}
+
+.update-row button.button-secondary:hover:not(:disabled) {
+  background: #bfc5cf;
+}
+
 /* Sign-up and login: two columns, form on the left, pigeon mascot on the right */
 .auth-page {
   position: relative;
