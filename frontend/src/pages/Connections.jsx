@@ -9,7 +9,11 @@ import {
 } from "../api.js";
 
 export default function Connections({ user }) {
-  const [connections, setConnections] = useState([]);
+  const [connections, setConnections] = useState({
+    pending_received: [],
+    pending_sent: [],
+    accepted: [],
+  });
   const [username, setUsername] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -67,13 +71,12 @@ export default function Connections({ user }) {
     );
   }
 
-  const receivedInvites = connections.filter(
-    (connection) => connection.status === "pending" && connection.recipient.id === user.id,
-  );
-  const sentInvites = connections.filter(
-    (connection) => connection.status === "pending" && connection.requester.id === user.id,
-  );
-  const acceptedConnections = connections.filter((connection) => connection.status === "accepted");
+  // The backend already groups connections relative to the logged-in user.
+  const {
+    pending_received: receivedInvites,
+    pending_sent: sentInvites,
+    accepted: acceptedConnections,
+  } = connections;
 
   function otherPerson(connection) {
     return connection.requester.id === user.id ? connection.recipient : connection.requester;

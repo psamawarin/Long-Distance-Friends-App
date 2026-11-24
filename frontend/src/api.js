@@ -51,7 +51,8 @@ export async function getCurrentUser() {
   }
 }
 
-// A connection looks like { id, status, created_at, requester: {id, username}, recipient: {id, username} }.
+// Returns { pending_received, pending_sent, accepted }, each a list of
+// { id, status, created_at, requester: {id, username}, recipient: {id, username} }.
 export const listConnections = () => request("/connections");
 
 export const sendInvite = (username) =>
