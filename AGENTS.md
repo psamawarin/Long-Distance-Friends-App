@@ -29,9 +29,10 @@ first and shown in each user's local time. Refer to `README.md` for product deta
     - `frontend/src/api.js`: helper functions for calling backend.
     - `frontend/src/pages/Login.jsx`: login page
     - `frontend/src/pages/Signup.jsx`: sign-up page; after sign-up the user is sent to log in
-    - `frontend/src/pages/Home.jsx`: page shown after login with the user's info and connections list
-    - `frontend/src/pages/Connections.jsx`: invite forms, pending invites, accept/decline invites and current connections.
-    - `frontend/src/pages/Timeline.jsx`: update form and timeline for one connection.
+    - `frontend/src/pages/Home.jsx`: shown after login; switches between the Connections page and one connection's Timeline, and handles logout
+    - `frontend/src/pages/Connections.jsx`: greeting, invite form, invites received/sent, accept/decline, and the connection list with each friend's local time.
+    - `frontend/src/pages/Timeline.jsx`: postcard-style update form and timeline for one connection.
+    - `frontend/src/components/AppHeader.jsx`: logo and Log out header shared by the logged-in pages; `OptionsMenu.jsx` is the shared "⋯" actions menu
     - `frontend/src/components/AuthLayout.jsx`: shared two-column sign-up/login layout with the speech bubble; `Pigeon.jsx` is the SVG mascot
     - `frontend/src/components/ErrorScreen.jsx`: animated ASCII error pages (404, 403, 500, 503, and crashes via `ErrorBoundary.jsx`); preview with `/error/<code>` in development
     - `frontend/src/utils/time.js`: conversion and formatting of UTC timestamps in the user's local timezone.

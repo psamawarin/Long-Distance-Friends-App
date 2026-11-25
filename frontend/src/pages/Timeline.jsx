@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   deleteUpdate,
@@ -6,8 +6,11 @@ import {
   listUpdates,
   postUpdate,
 } from "../api.js";
+import AppHeader from "../components/AppHeader.jsx";
+import OptionsMenu from "../components/OptionsMenu.jsx";
 import Pigeon from "../components/Pigeon.jsx";
 import { dayKey, dayLabel, formatClock, parseUtc, zoneCity } from "../utils/time.js";
+import useNow from "../utils/useNow.js";
 
 const MAX_LENGTH = 100;
 
@@ -23,14 +26,12 @@ export default function Timeline({
   const [body, setBody] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [editBody, setEditBody] = useState("");
-  const [openMenuId, setOpenMenuId] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   // Which action is in flight ("post", "edit" or "delete"), or null.
   const [pendingAction, setPendingAction] = useState(null);
   const actionLoading = pendingAction !== null;
-  const [now, setNow] = useState(() => new Date());
-  const menuRef = useRef(null);
+  const now = useNow();
 
   const friend = connection.requester.id === user.id
     ? connection.recipient
@@ -53,34 +54,6 @@ export default function Timeline({
   useEffect(() => {
     loadUpdates();
   }, [connection.id]);
-
-  // Keep the "It's 2:41 AM in London" line current.
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(timer);
-  }, []);
-
-  // Close the "..." menu on an outside click or Escape.
-  useEffect(() => {
-    if (openMenuId === null) return undefined;
-
-    function handlePointerDown(event) {
-      if (!menuRef.current?.contains(event.target)) setOpenMenuId(null);
-    }
-    function handleKeyDown(event) {
-      if (event.key === "Escape") {
-        menuRef.current?.querySelector("button")?.focus();
-        setOpenMenuId(null);
-      }
-    }
-
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [openMenuId]);
 
   async function performAction(kind, action, onSuccess) {
     setError("");
@@ -109,7 +82,6 @@ export default function Timeline({
   }
 
   function startEditing(update) {
-    setOpenMenuId(null);
     setEditingId(update.id);
     setEditBody(update.body);
   }
@@ -131,7 +103,6 @@ export default function Timeline({
   }
 
   function handleDelete(updateId) {
-    setOpenMenuId(null);
     if (!window.confirm("Delete this postcard?")) return;
 
     return performAction("delete", () => deleteUpdate(updateId));
@@ -163,34 +134,16 @@ export default function Timeline({
     : `It's ${formatClock(now, friendZone)} in ${friendCity} · ${formatClock(now, myZone)} for you`;
 
   function renderMenu(update) {
-    const open = openMenuId === update.id;
     return (
-      <div className="postcard-menu" ref={open ? menuRef : undefined}>
-        <button
-          type="button"
-          className="menu-toggle"
-          aria-label="Postcard options"
-          aria-expanded={open}
-          onClick={() => setOpenMenuId(open ? null : update.id)}
-          disabled={actionLoading}
-        >
-          ⋯
-        </button>
-        {open && (
-          <div className="menu-popover">
-            <button type="button" onClick={() => startEditing(update)}>
-              Edit
-            </button>
-            <button
-              type="button"
-              className="danger"
-              onClick={() => handleDelete(update.id)}
-            >
-              Delete
-            </button>
-          </div>
-        )}
-      </div>
+      <OptionsMenu
+        className="postcard-menu"
+        label="Postcard options"
+        disabled={actionLoading}
+        items={[
+          { label: "Edit", onSelect: () => startEditing(update) },
+          { label: "Delete", danger: true, onSelect: () => handleDelete(update.id) },
+        ]}
+      />
     );
   }
 
@@ -259,21 +212,8 @@ export default function Timeline({
   }
 
   return (
-    <div className="timeline-page">
-      <header className="tl-header">
-        <p className="tl-brand">
-          <Pigeon className="tl-logo" upright />
-          Long-Distance Friends
-        </p>
-        <button
-          type="button"
-          className="button-secondary"
-          onClick={onLogout}
-          disabled={loggingOut}
-        >
-          {loggingOut ? "Logging out…" : "Log out"}
-        </button>
-      </header>
+    <div className="app-page timeline-page">
+      <AppHeader onLogout={onLogout} loggingOut={loggingOut} />
 
       <main className="tl-content">
         {logoutError && <p className="error" role="alert">{logoutError}</p>}

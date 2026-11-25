@@ -110,27 +110,6 @@ button.link {
   cursor: pointer;
 }
 
-.home-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-dl {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.25rem 1rem;
-}
-
-dt {
-  font-weight: 500;
-}
-
-dd {
-  margin: 0;
-}
-
 .error {
   color: var(--red);
 }
@@ -145,32 +124,6 @@ dd {
 
 .muted {
   color: var(--grey-600);
-}
-
-.connection-list {
-  display: grid;
-  gap: 0.5rem;
-  padding: 0;
-  list-style: none;
-}
-
-.connection-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem;
-  border: 1px solid var(--grey-200);
-  border-radius: 6px;
-}
-
-.connection-row button.button-secondary {
-  color: var(--navy);
-  background: var(--grey-200);
-}
-
-.connection-row button.button-secondary:hover:not(:disabled) {
-  background: #bfc5cf;
 }
 
 .actions {
@@ -191,10 +144,10 @@ dd {
   border: 0;
 }
 
-/* Timeline: postcards on either side of a center line.
+/* Logged-in pages (Connections and Timeline): cream page, shared header and buttons.
    Button rules repeat the global button selector's specificity so they win. */
-.timeline-page {
-  --lavender: #e8e2ea;      /* your postcards (pigeon eye highlight); navy text 12:1 */
+.app-page {
+  --lavender: #e8e2ea;      /* pigeon eye highlight; navy text 12:1, purple-dark 9.0:1 */
   box-sizing: border-box;
   min-height: 100vh;
   min-height: 100dvh;
@@ -202,14 +155,14 @@ dd {
   background: var(--cream);
 }
 
-.tl-header {
+.app-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
 }
 
-.tl-brand {
+.app-brand {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -219,12 +172,12 @@ dd {
   color: var(--navy);
 }
 
-.tl-logo {
+.app-logo {
   width: 1.75rem;
   height: 2.1rem;
 }
 
-.timeline-page button.button-secondary {
+.app-page button.button-secondary {
   padding: 0.45rem 0.9rem;
   color: var(--purple-dark);
   background: transparent;
@@ -232,21 +185,71 @@ dd {
   border-radius: 10px;
 }
 
-.timeline-page button.button-secondary:hover:not(:disabled) {
+.app-page button.button-secondary:hover:not(:disabled) {
   background: #fff;
 }
 
-.timeline-page button.send {
+.app-page button.send {
   padding: 0.55rem 1.25rem;
   font-weight: 600;
   background: var(--purple-dark);
   border-radius: 10px;
 }
 
-.timeline-page button.send:hover:not(:disabled) {
+.app-page button.send:hover:not(:disabled) {
   background: var(--purple);
 }
 
+/* "⋯" menu (components/OptionsMenu.jsx) */
+.options-menu {
+  position: relative;
+}
+
+.options-menu button.menu-toggle {
+  padding: 0.1rem 0.45rem;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--purple-dark);
+  background: transparent;
+  border-radius: 6px;
+}
+
+.options-menu button.menu-toggle:hover:not(:disabled) {
+  background: rgb(79 47 102 / 0.1);
+}
+
+.menu-popover {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  display: grid;
+  min-width: 7rem;
+  padding: 0.3rem;
+  background: #fff;
+  border: 1px solid var(--grey-200);
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgb(19 41 79 / 0.12);
+}
+
+.options-menu .menu-popover button {
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--navy);
+  background: transparent;
+  border-radius: 6px;
+}
+
+.options-menu .menu-popover button:hover:not(:disabled) {
+  background: var(--grey-50);
+}
+
+.options-menu .menu-popover button.danger {
+  color: var(--red);
+}
+
+/* Timeline: postcards on either side of a center line */
 .tl-content {
   max-width: 56rem;
   margin: 0 auto;
@@ -489,53 +492,11 @@ dd {
   background: var(--purple-dark);
 }
 
-.postcard-menu {
+/* Sits to the left of the stamp; overrides .options-menu's position */
+.options-menu.postcard-menu {
   position: absolute;
   top: 0.6rem;
   right: calc(0.6rem + 40px + 0.4rem);
-}
-
-.postcard button.menu-toggle {
-  padding: 0.1rem 0.45rem;
-  font-size: 1.1rem;
-  line-height: 1;
-  color: var(--purple-dark);
-  background: transparent;
-  border-radius: 6px;
-}
-
-.postcard button.menu-toggle:hover:not(:disabled) {
-  background: rgb(79 47 102 / 0.1);
-}
-
-.menu-popover {
-  position: absolute;
-  z-index: 5;
-  top: calc(100% + 0.25rem);
-  right: 0;
-  display: grid;
-  min-width: 7rem;
-  padding: 0.3rem;
-  background: #fff;
-  border: 1px solid var(--grey-200);
-  border-radius: 10px;
-  box-shadow: 0 8px 20px rgb(19 41 79 / 0.12);
-}
-
-.postcard .menu-popover button {
-  padding: 0.4rem 0.6rem;
-  text-align: left;
-  color: var(--navy);
-  background: transparent;
-  border-radius: 6px;
-}
-
-.postcard .menu-popover button:hover:not(:disabled) {
-  background: var(--grey-50);
-}
-
-.postcard .menu-popover button.danger {
-  color: var(--red);
 }
 
 .postcard-textarea {
@@ -612,9 +573,286 @@ dd {
   height: auto;
 }
 
+/* Connections: cards on the left, invite card on the right, pigeon in the corner */
+.connections-page {
+  position: relative;
+  overflow: hidden;   /* the pigeon is cut off by the page's bottom-right edge */
+}
+
+.connections-page button.send,
+.connections-page button.button-secondary,
+.connections-page button.soft {
+  border-radius: 999px;
+}
+
+.connections-page button.soft {
+  padding: 0.5rem 1.1rem;
+  font-weight: 600;
+  color: var(--purple-dark);
+  background: var(--lavender);
+}
+
+.connections-page button.soft:hover:not(:disabled) {
+  background: #dcd2e0;
+}
+
+/* Content lines up with the left of a 64rem area; the pigeon uses the space on the right */
+.cx-content {
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+.cx-status {
+  max-width: 40rem;
+  margin-top: 1rem;
+}
+
+.cx-status:empty {
+  display: none;
+}
+
+.cx-status p {
+  margin: 0 0 0.5rem;
+}
+
+.cx-column {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 40rem;
+  margin-top: 1.5rem;
+}
+
+.cx-card {
+  padding: 1.25rem 1.25rem 1rem;
+  background: #fff;
+  border: 1.5px solid var(--grey-200);
+  border-radius: 16px;
+}
+
+.cx-card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+  color: var(--navy);
+}
+
+.cx-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cx-card-header h2 {
+  margin: 0;
+}
+
+.cx-chip {
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--purple-dark);
+  background: var(--lavender);
+  border-radius: 999px;
+}
+
+.cx-subtitle {
+  margin: 0.25rem 0 0.75rem;
+  color: var(--grey-600);
+}
+
+.cx-empty-line {
+  margin: 0;
+  color: var(--grey-600);
+}
+
+.cx-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--grey-200);
+}
+
+.cx-row:first-child {
+  border-top: none;
+}
+
+.cx-person {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.cx-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cx-meta,
+.cx-waiting {
+  font-size: 0.85rem;
+  color: var(--grey-600);
+}
+
+.cx-waiting {
+  font-style: italic;
+}
+
+.cx-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cx-invite form {
+  margin-top: 0.25rem;
+}
+
+.cx-invite-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cx-invite-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.55rem 0.9rem;
+  border: 1.5px solid var(--purple-border);
+  border-radius: 999px;
+}
+
+.cx-invite-row input:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 1px;
+}
+
+.cx-invite-result {
+  min-height: 1.25rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+}
+
+.cx-invite-result.ok {
+  color: var(--green-text);
+}
+
+.cx-invite-result.bad {
+  color: var(--red);
+}
+
+/* Greeting banner: small screens only */
+.cx-banner {
+  display: none;
+}
+
+.cx-banner-pigeon {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: auto;
+}
+
+.cx-banner-text {
+  margin: 0;
+}
+
+.cx-banner-where {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+  color: var(--grey-600);
+}
+
+.cx-mascot {
+  position: absolute;
+  right: -1.5rem;
+  bottom: -4.5rem;
+  display: grid;
+  justify-items: end;
+  gap: 1rem;
+  pointer-events: none;
+}
+
+.cx-bubble {
+  position: relative;
+  max-width: 16rem;
+  margin-right: 5rem;
+  padding: 1rem 1.3rem;
+  background: var(--purple-dark);
+  border-radius: 22px;
+  box-shadow: 0 10px 24px rgb(79 47 102 / 0.25);
+}
+
+/* Tail pointing down at the pigeon */
+.cx-bubble::after {
+  content: "";
+  position: absolute;
+  right: 2.5rem;
+  bottom: -8px;
+  width: 20px;
+  height: 20px;
+  background: var(--purple-dark);
+  transform: rotate(45deg);
+}
+
+.cx-bubble p {
+  position: relative;
+  z-index: 1;
+}
+
+.cx-bubble-text {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* Lavender on purple-dark is 8.6:1 */
+.cx-bubble-where {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--lavender);
+}
+
+.cx-pigeon {
+  width: 11rem;
+  height: auto;
+  margin-right: 1.5rem;
+}
+
+/* Below 1000px the pigeon would overlap the column, so the greeting moves
+   to a banner and the column is centred */
+@media (max-width: 1000px) {
+  .cx-content {
+    max-width: 40rem;
+  }
+
+  .cx-mascot {
+    display: none;
+  }
+
+  .cx-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin: 1rem 0 0;
+    padding: 0.75rem 1rem;
+    color: var(--navy);
+    background: var(--lavender);
+    border-radius: 12px;
+  }
+}
+
 /* Phones: the line moves to the left edge and every card sits to its right */
 @media (max-width: 640px) {
-  .timeline-page {
+  .app-page {
     padding: 1rem 1rem 2rem;
   }
 
