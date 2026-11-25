@@ -7,6 +7,7 @@ from config import Config
 from models import db
 from routes.auth import bp as auth_bp
 from routes.connections import bp as connections_bp
+from routes.updates import bp as updates_bp
 
 # Short messages used when abort() is called without a description.
 DEFAULT_ERROR_MESSAGES = {
@@ -39,6 +40,7 @@ def create_app(config_overrides: dict[str, object] | None = None) -> Flask:
     db.init_app(app)
     app.register_blueprint(auth_bp)
     app.register_blueprint(connections_bp)
+    app.register_blueprint(updates_bp)
     for code in DEFAULT_ERROR_MESSAGES:
         app.register_error_handler(code, json_error)
 
