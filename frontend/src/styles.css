@@ -585,21 +585,111 @@ button.link {
   overflow: hidden;   /* the pigeon is cut off by the page's bottom-right edge */
 }
 
-.connections-page button.send,
-.connections-page button.button-secondary,
-.connections-page button.soft {
-  border-radius: 999px;
-}
-
-.connections-page button.soft {
+/* Light lavender button, e.g. Decline and the landing page's Log in */
+.app-page button.soft {
   padding: 0.5rem 1.1rem;
   font-weight: 600;
   color: var(--purple-dark);
   background: var(--lavender);
 }
 
-.connections-page button.soft:hover:not(:disabled) {
+.app-page button.soft:hover:not(:disabled) {
   background: #dcd2e0;
+}
+
+.connections-page button.send,
+.connections-page button.button-secondary,
+.connections-page button.soft {
+  border-radius: 999px;
+}
+
+/* Landing (logged-out home): intro on the left, example postcard and pigeon on the right */
+.landing-page {
+  position: relative;
+  overflow: hidden;   /* the pigeon is cut off by the page's bottom-right edge */
+}
+
+.landing-page button.link.landing-login-link {
+  font-weight: 600;
+  color: var(--purple);
+}
+
+.landing-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+  max-width: 64rem;
+  min-height: calc(100dvh - 8rem);
+  margin: 0 auto;
+}
+
+.landing-intro h1 {
+  margin: 0;
+  font-size: clamp(2.2rem, 5vw, 3.25rem);
+  line-height: 1.1;
+  color: var(--navy);
+}
+
+.landing-lede {
+  max-width: 30rem;
+  margin: 1rem 0 1.75rem;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: var(--grey-600);
+}
+
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.landing-page .landing-actions button {
+  padding: 0.75rem 1.75rem;
+  border-radius: 999px;
+}
+
+/* Sits up and to the left of the pigeon, slightly tilted like a dropped postcard.
+   (The tilted pigeon below is the same pose as on the sign-up/login pages.) */
+.landing-example {
+  justify-self: start;
+  margin: 0 0 8rem;
+  transform: rotate(-4deg);
+}
+
+.landing-example .postcard {
+  width: min(20rem, 100%);
+  box-shadow: 0 12px 28px rgb(19 41 79 / 0.12);
+}
+
+.landing-pigeon {
+  position: absolute;
+  right: -3rem;
+  bottom: -5rem;
+  width: 16rem;
+  height: auto;
+  transform: rotate(-12deg);
+}
+
+/* Small screens: text and buttons on top, postcard below, no pigeon */
+@media (max-width: 800px) {
+  .landing-main {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 2.5rem;
+    min-height: 0;
+    padding-top: 2.5rem;
+  }
+
+  .landing-example {
+    justify-self: center;
+    margin: 0;
+  }
+
+  .landing-pigeon {
+    display: none;
+  }
 }
 
 /* Content lines up with the left of a 64rem area; the pigeon uses the space on the right */

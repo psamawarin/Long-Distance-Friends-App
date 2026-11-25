@@ -5,12 +5,13 @@ import { checkHealth, getCurrentUser } from "./api.js";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import { ERROR_CODES, ErrorPage } from "./components/ErrorScreen.jsx";
 import Home from "./pages/Home.jsx";
+import Landing from "./pages/Landing.jsx";
 import Login from "./pages/Login.jsx";
 import Signup from "./pages/Signup.jsx";
 import "./styles.css";
 
 // Minimal page switching without a router library. Logged-in users see Home;
-// everyone else sees Login or Signup.
+// everyone else starts on Landing and can go to Login or Signup.
 function App() {
   const [user, setUser] = useState(null);
   const [page, setPage] = useState("loading");
@@ -22,7 +23,7 @@ function App() {
     getCurrentUser()
       .then((current) => {
         setUser(current);
-        setPage(current ? "home" : "login");
+        setPage(current ? "home" : "landing");
       })
       .catch(async (err) => {
         if (err.status === 404) {
@@ -63,6 +64,15 @@ function App() {
           setUser(null);
           showPage("login", "You have been logged out.");
         }}
+      />
+    );
+  }
+
+  if (page === "landing") {
+    return (
+      <Landing
+        onShowSignup={() => showPage("signup")}
+        onShowLogin={() => showPage("login")}
       />
     );
   }
