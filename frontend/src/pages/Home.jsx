@@ -21,6 +21,19 @@ export default function Home({ user, onLoggedOut }) {
     }
   }
 
+  if (activeConnection) {
+    return (
+      <Timeline
+        user={user}
+        connection={activeConnection}
+        onBack={() => setActiveConnection(null)}
+        onLogout={handleLogout}
+        loggingOut={loading}
+        logoutError={error}
+      />
+    );
+  }
+
   return (
     <main className="card">
       <header className="home-header">
@@ -42,18 +55,8 @@ export default function Home({ user, onLoggedOut }) {
       </section>
 
       <section>
-        {activeConnection ? (
-          <Timeline
-            user={user}
-            connection={activeConnection}
-            onBack={() => setActiveConnection(null)}
-          />
-        ) : (
-          <>
-            <h2>Connections</h2>
-            <Connections user={user} onOpenTimeline={setActiveConnection} />
-          </>
-        )}
+        <h2>Connections</h2>
+        <Connections user={user} onOpenTimeline={setActiveConnection} />
       </section>
     </main>
   );

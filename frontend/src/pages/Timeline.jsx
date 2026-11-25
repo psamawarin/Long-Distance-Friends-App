@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   deleteUpdate,
@@ -6,22 +6,39 @@ import {
   listUpdates,
   postUpdate,
 } from "../api.js";
-import { formatInTimeZone, parseUtc } from "../utils/time.js";
+import Pigeon from "../components/Pigeon.jsx";
+import { dayKey, dayLabel, formatClock, parseUtc, zoneCity } from "../utils/time.js";
 
-export default function Timeline({ user, connection, onBack }) {
+const MAX_LENGTH = 100;
+
+export default function Timeline({
+  user,
+  connection,
+  onBack,
+  onLogout,
+  loggingOut,
+  logoutError,
+}) {
   const [updates, setUpdates] = useState([]);
   const [body, setBody] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [editBody, setEditBody] = useState("");
+  const [openMenuId, setOpenMenuId] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   // Which action is in flight ("post", "edit" or "delete"), or null.
   const [pendingAction, setPendingAction] = useState(null);
   const actionLoading = pendingAction !== null;
+  const [now, setNow] = useState(() => new Date());
+  const menuRef = useRef(null);
 
   const friend = connection.requester.id === user.id
     ? connection.recipient
     : connection.requester;
+  const myZone = user.timezone || "UTC";
+  const friendZone = friend.timezone || "UTC";
+  const friendCity = zoneCity(friendZone);
+  const sameZone = myZone === friendZone;
 
   async function loadUpdates() {
     try {
@@ -36,6 +53,34 @@ export default function Timeline({ user, connection, onBack }) {
   useEffect(() => {
     loadUpdates();
   }, [connection.id]);
+
+  // Keep the "It's 2:41 AM in London" line current.
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Close the "..." menu on an outside click or Escape.
+  useEffect(() => {
+    if (openMenuId === null) return undefined;
+
+    function handlePointerDown(event) {
+      if (!menuRef.current?.contains(event.target)) setOpenMenuId(null);
+    }
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        menuRef.current?.querySelector("button")?.focus();
+        setOpenMenuId(null);
+      }
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [openMenuId]);
 
   async function performAction(kind, action, onSuccess) {
     setError("");
@@ -64,6 +109,7 @@ export default function Timeline({ user, connection, onBack }) {
   }
 
   function startEditing(update) {
+    setOpenMenuId(null);
     setEditingId(update.id);
     setEditBody(update.body);
   }
@@ -85,9 +131,16 @@ export default function Timeline({ user, connection, onBack }) {
   }
 
   function handleDelete(updateId) {
-    if (!window.confirm("Delete this update?")) return;
+    setOpenMenuId(null);
+    if (!window.confirm("Delete this postcard?")) return;
 
     return performAction("delete", () => deleteUpdate(updateId));
+  }
+
+  function postmark(createdAt) {
+    const mine = formatClock(createdAt, myZone);
+    if (sameZone) return `Sent ${mine}`;
+    return `Sent ${formatClock(createdAt, friendZone)} ${friendCity} · ${mine} your time`;
   }
 
   // Newest first; the higher id wins when two updates share a timestamp.
@@ -96,114 +149,197 @@ export default function Timeline({ user, connection, onBack }) {
     (a, b) => timeOf(b) - timeOf(a) || b.id - a.id,
   );
 
+  // Group by calendar day in the user's own time zone.
+  const days = [];
+  for (const update of sortedUpdates) {
+    const key = dayKey(update.created_at, myZone);
+    const last = days[days.length - 1];
+    if (last && last.key === key) last.updates.push(update);
+    else days.push({ key, updates: [update] });
+  }
+
+  const friendTimes = sameZone
+    ? `It's ${formatClock(now, myZone)} for both of you`
+    : `It's ${formatClock(now, friendZone)} in ${friendCity} · ${formatClock(now, myZone)} for you`;
+
+  function renderMenu(update) {
+    const open = openMenuId === update.id;
+    return (
+      <div className="postcard-menu" ref={open ? menuRef : undefined}>
+        <button
+          type="button"
+          className="menu-toggle"
+          aria-label="Postcard options"
+          aria-expanded={open}
+          onClick={() => setOpenMenuId(open ? null : update.id)}
+          disabled={actionLoading}
+        >
+          ⋯
+        </button>
+        {open && (
+          <div className="menu-popover">
+            <button type="button" onClick={() => startEditing(update)}>
+              Edit
+            </button>
+            <button
+              type="button"
+              className="danger"
+              onClick={() => handleDelete(update.id)}
+            >
+              Delete
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  function renderEditForm(update) {
+    return (
+      <div className="postcard-edit">
+        <textarea
+          className="postcard-textarea"
+          aria-label="Edit postcard"
+          value={editBody}
+          onChange={(event) => setEditBody(event.target.value)}
+          maxLength={MAX_LENGTH}
+          autoFocus
+        />
+        <div className="postcard-edit-footer">
+          <span className="muted counter">{editBody.length}/{MAX_LENGTH}</span>
+          <span className="actions">
+            <button
+              type="button"
+              className="send"
+              onClick={() => saveEdit(update.id)}
+              disabled={!editBody.trim() || actionLoading}
+            >
+              {pendingAction === "edit" ? "Saving…" : "Save"}
+            </button>
+            <button
+              type="button"
+              className="button-secondary"
+              onClick={cancelEditing}
+              disabled={actionLoading}
+            >
+              Cancel
+            </button>
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  function renderPostcard(update) {
+    const mine = update.author_id === user.id;
+    const editing = editingId === update.id;
+    const classes = [
+      "postcard",
+      mine ? "postcard-mine" : "postcard-theirs",
+      editing && "editing",
+    ].filter(Boolean).join(" ");
+
+    return (
+      <li key={update.id} className={`tl-item ${mine ? "mine" : "theirs"}`}>
+        <article className={classes}>
+          <span className="stamp" aria-hidden="true">
+            {mine ? "You" : friend.username.charAt(0).toUpperCase()}
+          </span>
+          <span className="visually-hidden">
+            {mine ? "You" : friend.username} wrote:
+          </span>
+          {mine && !editing && renderMenu(update)}
+          {editing
+            ? renderEditForm(update)
+            : <p className="postcard-body">{update.body}</p>}
+          <p className="postmark">{postmark(update.created_at)}</p>
+        </article>
+      </li>
+    );
+  }
+
   return (
     <div className="timeline-page">
-      <button type="button" className="link" onClick={onBack}>
-        ← Back to connections
-      </button>
+      <header className="tl-header">
+        <p className="tl-brand">
+          <Pigeon className="tl-logo" upright />
+          Long-Distance Friends
+        </p>
+        <button
+          type="button"
+          className="button-secondary"
+          onClick={onLogout}
+          disabled={loggingOut}
+        >
+          {loggingOut ? "Logging out…" : "Log out"}
+        </button>
+      </header>
 
-      <h2>Timeline with {friend.username}</h2>
+      <main className="tl-content">
+        {logoutError && <p className="error" role="alert">{logoutError}</p>}
 
-      <form onSubmit={handlePost}>
-        <label>
-          Update
+        <div className="tl-friend">
+          <button type="button" className="button-secondary" onClick={onBack}>
+            ← Back
+          </button>
+          <div className="tl-friend-name">
+            <h1>{friend.username}</h1>
+            <p className="tl-friend-times">{friendTimes}</p>
+          </div>
+        </div>
+
+        <form className="compose" onSubmit={handlePost}>
+          <label className="visually-hidden" htmlFor="compose-body">
+            Postcard to {friend.username}
+          </label>
           <textarea
-            className="timeline-textarea"
+            id="compose-body"
+            className="compose-textarea"
+            placeholder={`Write a postcard to ${friend.username}...`}
             value={body}
             onChange={(event) => setBody(event.target.value)}
-            maxLength={100}
+            maxLength={MAX_LENGTH}
+            rows={2}
           />
-        </label>
-        <div className="timeline-form-footer">
-          <span className="muted update-counter">{body.length}/100</span>
-          <button
-            type="submit"
-            disabled={!body.trim() || actionLoading}
-          >
-            {pendingAction === "post" ? "Posting…" : "Post update"}
-          </button>
-        </div>
-      </form>
+          <div className="compose-side">
+            <button
+              type="submit"
+              className="send"
+              disabled={!body.trim() || actionLoading}
+            >
+              {pendingAction === "post" ? "Sending…" : "Send"}
+            </button>
+            <span className="muted counter">{body.length}/{MAX_LENGTH}</span>
+          </div>
+        </form>
 
-      {error && <p className="error" role="alert">{error}</p>}
-      {loading && <p className="muted">Loading…</p>}
+        {error && <p className="error" role="alert">{error}</p>}
+        {loading && <p className="muted">Loading…</p>}
 
-      {!loading && (
-        sortedUpdates.length === 0 ? (
-          <p className="muted">No updates yet.</p>
-        ) : (
-          <ul className="update-list">
-            {sortedUpdates.map((update) => (
-              <li className="update-row" key={update.id}>
-                <div className="update-meta">
-                  <strong>
-                    {update.author_id === user.id ? "You" : friend.username}
-                  </strong>
-                  <span className="muted">
-                    {formatInTimeZone(update.created_at, user.timezone)}
-                  </span>
-                </div>
+        {!loading && days.length === 0 && (
+          <div className="tl-empty">
+            <div className="tl-empty-bubble">
+              <p>No postcards yet. Send the first one!</p>
+            </div>
+            <Pigeon className="tl-empty-pigeon" upright />
+          </div>
+        )}
 
-                {editingId === update.id ? (
-                  <div className="update-edit">
-                    <textarea
-                      className="timeline-textarea"
-                      aria-label="Edit update"
-                      value={editBody}
-                      onChange={(event) => setEditBody(event.target.value)}
-                      maxLength={100}
-                    />
-                    <div className="timeline-form-footer">
-                      <span className="muted update-counter">{editBody.length}/100</span>
-                      <span className="actions">
-                        <button
-                          type="button"
-                          onClick={() => saveEdit(update.id)}
-                          disabled={!editBody.trim() || actionLoading}
-                        >
-                          {pendingAction === "edit" ? "Saving…" : "Save"}
-                        </button>
-                        <button
-                          type="button"
-                          className="button-secondary"
-                          onClick={cancelEditing}
-                          disabled={actionLoading}
-                        >
-                          Cancel
-                        </button>
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <p className="update-body">{update.body}</p>
-                    {update.author_id === user.id && (
-                      <div className="actions">
-                        <button
-                          type="button"
-                          className="button-secondary"
-                          onClick={() => startEditing(update)}
-                          disabled={actionLoading}
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          className="button-secondary"
-                          onClick={() => handleDelete(update.id)}
-                          disabled={actionLoading}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    )}
-                  </>
-                )}
-              </li>
+        {!loading && days.length > 0 && (
+          <div className="tl">
+            {days.map((day) => (
+              <section key={day.key}>
+                <h2 className="tl-day">
+                  <span>{dayLabel(day.key, myZone, now)}</span>
+                </h2>
+                <ol className="tl-list">
+                  {day.updates.map(renderPostcard)}
+                </ol>
+              </section>
             ))}
-          </ul>
-        )
-      )}
+          </div>
+        )}
+      </main>
     </div>
   );
 }

@@ -173,73 +173,496 @@ dd {
   background: #bfc5cf;
 }
 
-.timeline-page form {
-  margin-bottom: 1rem;
-}
-
-.timeline-textarea {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 4.5rem;
-  resize: vertical;
-  color: var(--navy);
-  background: #fff;
-  border: 1px solid var(--grey-200);
-  border-radius: 6px;
-  font: inherit;
-  padding: 0.5rem;
-}
-
-.timeline-form-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.update-counter {
-  font-size: 0.85rem;
-}
-
 .actions {
   display: flex;
   gap: 0.5rem;
 }
 
-.update-list {
-  display: grid;
+/* Hidden visually but still read by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Timeline: postcards on either side of a center line.
+   Button rules repeat the global button selector's specificity so they win. */
+.timeline-page {
+  --lavender: #e8e2ea;      /* your postcards (pigeon eye highlight); navy text 12:1 */
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1.25rem 1.5rem 3rem;
+  background: var(--cream);
+}
+
+.tl-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.tl-brand {
+  display: flex;
+  align-items: center;
   gap: 0.5rem;
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--navy);
+}
+
+.tl-logo {
+  width: 1.75rem;
+  height: 2.1rem;
+}
+
+.timeline-page button.button-secondary {
+  padding: 0.45rem 0.9rem;
+  color: var(--purple-dark);
+  background: transparent;
+  border: 1.5px solid var(--purple-border);
+  border-radius: 10px;
+}
+
+.timeline-page button.button-secondary:hover:not(:disabled) {
+  background: #fff;
+}
+
+.timeline-page button.send {
+  padding: 0.55rem 1.25rem;
+  font-weight: 600;
+  background: var(--purple-dark);
+  border-radius: 10px;
+}
+
+.timeline-page button.send:hover:not(:disabled) {
+  background: var(--purple);
+}
+
+.tl-content {
+  max-width: 56rem;
+  margin: 0 auto;
+}
+
+.tl-friend {
+  margin: 1.75rem 0 1.25rem;
+}
+
+.tl-friend-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.tl-friend-name h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  color: var(--navy);
+}
+
+.tl-friend-times {
+  margin: 0;
+  color: var(--grey-600);
+}
+
+.compose {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  background: #fff;
+  border: 1.5px solid var(--purple-border);
+  border-radius: 16px;
+}
+
+/* The whole card shows focus instead of the bare textarea */
+.compose:focus-within {
+  outline: 2px solid var(--purple);
+  outline-offset: 1px;
+}
+
+.compose-textarea {
+  flex: 1;
+  min-height: 3rem;
+  padding: 0.35rem 0;
+  font: inherit;
+  color: var(--navy);
+  background: transparent;
+  border: none;
+  resize: vertical;
+}
+
+.compose-textarea:focus-visible {
+  outline: none;
+}
+
+.compose-textarea::placeholder {
+  color: var(--grey-600);
+}
+
+.compose-side {
+  display: grid;
+  justify-items: end;
+  gap: 0.35rem;
+}
+
+.counter {
+  font-size: 0.85rem;
+}
+
+.tl {
+  position: relative;
+}
+
+.tl::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--purple-border);
+  opacity: 0.5;
+}
+
+.tl-day {
+  position: relative;
+  margin: 0 0 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--grey-600);
+}
+
+.tl-day span {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  background: var(--cream);
+  border: 1.5px solid var(--purple-border);
+  border-radius: 999px;
+}
+
+.tl-list {
+  margin: 0 0 1.5rem;
   padding: 0;
   list-style: none;
 }
 
-.update-row {
-  display: grid;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  border: 1px solid var(--grey-200);
-  border-radius: 6px;
-}
-
-.update-meta {
+.tl-item {
+  position: relative;
   display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
+  box-sizing: border-box;
+  width: 50%;
+  margin-bottom: 1rem;
+  padding: 0 1.75rem;
 }
 
-.update-body {
-  margin: 0;
+.tl-item.theirs {
+  justify-content: flex-end;
+}
+
+.tl-item.mine {
+  margin-left: 50%;
+}
+
+/* Dot on the center line, ringed in the page colour */
+.tl-item::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 1.25rem;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--cream);
+  border-radius: 50%;
+}
+
+.tl-item.theirs::before {
+  right: -7px;
+  background: var(--orange);
+}
+
+.tl-item.mine::before {
+  left: -7px;
+  background: var(--purple-dark);
+}
+
+/* Short line from the dot to the card */
+.tl-item::after {
+  content: "";
+  position: absolute;
+  top: calc(1.25rem + 6px);
+  width: 1.75rem;
+  height: 2px;
+  background: var(--purple-border);
+  opacity: 0.5;
+}
+
+.tl-item.theirs::after {
+  right: 0;
+}
+
+.tl-item.mine::after {
+  left: 0;
+}
+
+.postcard {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 13rem;
+  max-width: min(24rem, 100%);
+  min-height: 4.75rem;
+  padding: 0.85rem 4rem 0.7rem 1rem;
+  background: var(--card-bg);
+  border: 1.5px solid;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgb(19 41 79 / 0.06);
+}
+
+.postcard-theirs {
+  --card-bg: #fff;
+  border-color: var(--grey-200);
+}
+
+.postcard-mine {
+  --card-bg: var(--lavender);
+  border-color: var(--purple-border);
+  padding-right: 6.25rem;  /* room for the menu and stamp */
+}
+
+.postcard.editing {
+  width: min(24rem, 100%);
+  padding-right: 4rem;
+}
+
+.postcard-body {
+  margin: 0 0 0.6rem;
+  line-height: 1.4;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.update-row button.button-secondary {
-  color: var(--navy);
-  background: var(--grey-200);
+/* grey-600 on lavender is 4.6:1 */
+.postmark {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--grey-600);
 }
 
-.update-row button.button-secondary:hover:not(:disabled) {
-  background: #bfc5cf;
+/* Dotted border in the card colour punches "perforation" holes in the stamp edge */
+.stamp {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 48px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 3px dotted var(--card-bg);
+  border-radius: 3px;
+}
+
+/* Navy on orange is 4.8:1 */
+.postcard-theirs .stamp {
+  font-size: 1.1rem;
+  color: var(--navy);
+  background: var(--orange);
+}
+
+.postcard-mine .stamp {
+  color: #fff;
+  background: var(--purple-dark);
+}
+
+.postcard-menu {
+  position: absolute;
+  top: 0.6rem;
+  right: calc(0.6rem + 40px + 0.4rem);
+}
+
+.postcard button.menu-toggle {
+  padding: 0.1rem 0.45rem;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--purple-dark);
+  background: transparent;
+  border-radius: 6px;
+}
+
+.postcard button.menu-toggle:hover:not(:disabled) {
+  background: rgb(79 47 102 / 0.1);
+}
+
+.menu-popover {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  display: grid;
+  min-width: 7rem;
+  padding: 0.3rem;
+  background: #fff;
+  border: 1px solid var(--grey-200);
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgb(19 41 79 / 0.12);
+}
+
+.postcard .menu-popover button {
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  color: var(--navy);
+  background: transparent;
+  border-radius: 6px;
+}
+
+.postcard .menu-popover button:hover:not(:disabled) {
+  background: var(--grey-50);
+}
+
+.postcard .menu-popover button.danger {
+  color: var(--red);
+}
+
+.postcard-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 4rem;
+  padding: 0.5rem;
+  font: inherit;
+  color: var(--navy);
+  background: #fff;
+  border: 1.5px solid var(--purple-border);
+  border-radius: 10px;
+  resize: vertical;
+}
+
+.postcard-textarea:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 1px;
+}
+
+.postcard-edit-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0.6rem;
+}
+
+.timeline-page .postcard-edit button {
+  padding: 0.35rem 0.8rem;
+}
+
+.tl-empty {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.tl-empty-bubble {
+  position: relative;
+  max-width: 18rem;
+  padding: 1rem 1.4rem;
+  background: var(--purple-dark);
+  border-radius: 22px;
+  box-shadow: 0 10px 24px rgb(79 47 102 / 0.25);
+}
+
+/* Tail pointing down at the pigeon */
+.tl-empty-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  background: var(--purple-dark);
+  transform: rotate(45deg);
+}
+
+.tl-empty-bubble p {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.tl-empty-pigeon {
+  width: 8rem;
+  height: auto;
+}
+
+/* Phones: the line moves to the left edge and every card sits to its right */
+@media (max-width: 640px) {
+  .timeline-page {
+    padding: 1rem 1rem 2rem;
+  }
+
+  .compose {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .compose-side {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tl::before {
+    left: 0.75rem;
+  }
+
+  .tl-day {
+    padding-left: 2.25rem;
+    text-align: left;
+  }
+
+  .tl-item.theirs,
+  .tl-item.mine {
+    justify-content: flex-start;
+    width: 100%;
+    margin-left: 0;
+    padding: 0 0 0 2.25rem;
+  }
+
+  .tl-item.theirs::before,
+  .tl-item.mine::before {
+    right: auto;
+    left: calc(0.75rem - 7px);
+  }
+
+  .tl-item.theirs::after,
+  .tl-item.mine::after {
+    right: auto;
+    left: 0.75rem;
+    width: 1.5rem;
+  }
+
+  .postcard {
+    min-width: 0;
+  }
 }
 
 /* Sign-up and login: two columns, form on the left, pigeon mascot on the right */
