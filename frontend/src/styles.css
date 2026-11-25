@@ -155,11 +155,16 @@ button.link {
   background: var(--cream);
 }
 
+/* White bar across the full width: the negative margins cancel the page padding */
 .app-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  margin: -1.25rem -1.5rem 0;
+  padding: 0.85rem 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid var(--grey-200);
 }
 
 .app-brand {
@@ -174,7 +179,8 @@ button.link {
 
 .app-logo {
   width: 1.75rem;
-  height: 2.1rem;
+  height: 1.2rem;
+  color: var(--purple);
 }
 
 .app-page button.button-secondary {
@@ -854,6 +860,11 @@ button.link {
 @media (max-width: 640px) {
   .app-page {
     padding: 1rem 1rem 2rem;
+  }
+
+  .app-header {
+    margin: -1rem -1rem 0;
+    padding: 0.75rem 1rem;
   }
 
   .compose {

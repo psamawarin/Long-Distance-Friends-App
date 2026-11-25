@@ -1,11 +1,11 @@
-import Pigeon from "./Pigeon.jsx";
+import Envelope from "./Envelope.jsx";
 
 // Header shared by the logged-in pages: logo and name on the left, Log out on the right.
 export default function AppHeader({ onLogout, loggingOut }) {
   return (
     <header className="app-header">
       <p className="app-brand">
-        <Pigeon className="app-logo" upright />
+        <Envelope className="app-logo" />
         Long-Distance Friends
       </p>
       <button

@@ -1,14 +1,5 @@
+import Envelope from "./Envelope.jsx";
 import Pigeon from "./Pigeon.jsx";
-
-// Small envelope doodle that sits in the middle of the divider line.
-function EnvelopeDoodle() {
-  return (
-    <svg className="auth-doodle" viewBox="0 0 32 22" aria-hidden="true">
-      <rect x="1.5" y="1.5" width="29" height="19" rx="3" fill="none" stroke="currentColor" strokeWidth="2" />
-      <path d="M2.5 3 L16 13 L29.5 3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 // Two-column page shared by sign-up and login: form on the left, the pigeon
 // mascot with a speech bubble on the right.
@@ -22,7 +13,8 @@ export default function AuthLayout({ title, subtitle, bubbleLabel, bubbleText, c
           <h1>{title}</h1>
           <p className="auth-subtitle">{subtitle}</p>
           <div className="auth-divider">
-            <EnvelopeDoodle />
+            {/* Small envelope doodle in the middle of the divider line */}
+            <Envelope className="auth-doodle" />
           </div>
           {children}
         </div>
