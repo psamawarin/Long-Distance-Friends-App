@@ -56,12 +56,12 @@ We reviewed the suggested plan and adjusted it:
     - React/Vite frontend scaffold; Vite proxies `/api` to Flask.
     - Step 2: shared login helpers in `access.py` (`@login_required` returns 401), sign-up with hashed passwords, and login, logout, and `/me` endpoints in `routes/auth.py`. Tested in `tests/test_access.py`, `tests/test_auth.py`, and `tests/test_signup_extra.py`.
     - Step 3: `api.js`, sign-up, login, and home pages, and custom error pages (404, 403, 500, 503).
+    - Step 4: invitation backend in `routes/connections.py`: send by username, list (grouped into received, sent, and accepted), accept, decline, and remove. Tested in `tests/test_connections.py`.
+    - Step 5: Connections page (`Connections.jsx`): greeting, invite form, invites received with accept/decline, invites sent, and the connection list with each friend's city and local time.
     - Step 6: `get_connection_for_member` and `get_own_update` in `access.py`, and JSON error responses in `app.py`. Tested in `tests/test_access_connections.py` and `tests/test_app.py`.
+    - Step 7: updates backend in `routes/updates.py`: list, post, edit, and delete, with UTC timestamps. Tested in `tests/test_updates.py`.
+    - Step 8: Timeline page (`Timeline.jsx`): updates are grouped by day, newest first, with send times in both users' time zones.
 - **Remaining**
-    - Step 4: invitation backend.
-    - Step 5: connection frontend.
-    - Step 7: updates backend, using the step 6 helpers.
-    - Step 8: timeline frontend.
     - Step 9: full workflow and edge-case testing, including a manual check against PostgreSQL.
 - **Revisions**
     - Fixed step 1 test setup: added `pytest.ini` and moved `db` into `models.py`.
@@ -83,6 +83,11 @@ We reviewed the suggested plan and adjusted it:
         - Removing a connection keeps its updates, but neither user can read or change them.
         - Missing connections and updates return 404.
     - All API errors return JSON: `{"error": "message"}`.
+    - Agreed frontend scope decisions:
+        - Invite codes were dropped, invites are sent by username only.
+        - Sent invites cannot be cancelled yet.
+        - The greeting counts friends and invites from the connections list rather than who posted today.
 - **Known limitations**
     - Logout clears the browser's cookie, but a copied session cookie stays valid until `SECRET_KEY` changes.
     - A 403 for someone else's connection or update reveals that the id exists.
+    - Pages don't refresh on their own, so new updates and invites only appear after a reloading the page.

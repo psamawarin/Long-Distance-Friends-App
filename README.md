@@ -8,7 +8,7 @@
 - Intended users and problem: This app is designed for friends or family who live in different cities or countries for work or study and want to stay part of each other's lives.
 
 ## Core workflow and scope
-- Feature 1: A user can sign up, log in, send private invite to another user via username or invite code. Another user can accept or decline the invitation and either users can end the connection.
+- Feature 1: A user can sign up, log in, send private invite to another user by their username. Another user can accept or decline the invitation and either users can end the connection.
 - Feature 2: Once connected, users can send small text messages that only their partner can see. User updates appear in a timeline sorted by newest first, showing in each user's local time. (Build on feature 1 since users can only see updates once they are connected.) A user can have multiple separate connections.
 - Important behaviour rules: 
     - Only two users can see each other's updates, other logged-in users cannot.
@@ -24,6 +24,7 @@
     - Simulate users in different time zones by setting time zones on test accounts.
     - The availability-overlap view is an optional feature, only add if our first user discussion shows it is useful
     - Sending photos, real-time chat, delayed letters, achievements and group networks are outside of the scope.
+    - Invites are sent by username only, and invite codes were dropped from the scope.
 
 ## Setup, run and test
 - Runtime versions and dependencies: 
@@ -131,5 +132,8 @@
     - Design inspiration: the animated ASCII error pages (`frontend/src/components/ErrorScreen.jsx`) were inspired by [Lost In Space 404](https://www.ascii-magic.com/ascii/page-404) by Kailash on ASCII Magic. No art or code was copied.
 - Known limitations:
     - The initial version supports text updates only. Photos, real-time chat, delayed letters, achievements, group networks, and availability overlap are not included in the scope.
+    - New updates, invites, and accepted invites appear only after reloading or reopening a page.
+    - A sent invite cannot be cancelled, it stays pending until the other user accepts or declines it.
+    - There are no unread markers for updates.
     - PostgreSQL and Docker Desktop are required for local development.
     - Time zone display depends on the time zone selected by each user.
