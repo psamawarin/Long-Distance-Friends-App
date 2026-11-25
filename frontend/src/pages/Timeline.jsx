@@ -15,13 +15,13 @@ export default function Timeline({ user, connection, onBack }) {
   const [editBody, setEditBody] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [actionLoading, setActionLoading] = useState(false);
+  // Which action is in flight ("post", "edit" or "delete"), or null.
+  const [pendingAction, setPendingAction] = useState(null);
+  const actionLoading = pendingAction !== null;
 
   const friend = connection.requester.id === user.id
     ? connection.recipient
     : connection.requester;
-
-  const authorId = (update) => update.author?.id ?? update.author_id;
 
   async function loadUpdates() {
     try {
@@ -37,9 +37,9 @@ export default function Timeline({ user, connection, onBack }) {
     loadUpdates();
   }, [connection.id]);
 
-  async function performAction(action, onSuccess) {
+  async function performAction(kind, action, onSuccess) {
     setError("");
-    setActionLoading(true);
+    setPendingAction(kind);
     try {
       await action();
       onSuccess?.();
@@ -47,7 +47,7 @@ export default function Timeline({ user, connection, onBack }) {
     } catch (err) {
       setError(err.message);
     } finally {
-      setActionLoading(false);
+      setPendingAction(null);
     }
   }
 
@@ -57,6 +57,7 @@ export default function Timeline({ user, connection, onBack }) {
     if (!trimmedBody) return;
 
     return performAction(
+      "post",
       () => postUpdate(connection.id, trimmedBody),
       () => setBody(""),
     );
@@ -77,6 +78,7 @@ export default function Timeline({ user, connection, onBack }) {
     if (!trimmedBody) return;
 
     return performAction(
+      "edit",
       () => editUpdate(updateId, trimmedBody),
       cancelEditing,
     );
@@ -85,22 +87,14 @@ export default function Timeline({ user, connection, onBack }) {
   function handleDelete(updateId) {
     if (!window.confirm("Delete this update?")) return;
 
-    return performAction(() => deleteUpdate(updateId));
+    return performAction("delete", () => deleteUpdate(updateId));
   }
 
-  const sortedUpdates = [...updates].sort((a, b) => {
-    const aDate = parseUtc(a.created_at);
-    const bDate = parseUtc(b.created_at);
-    const aTime = aDate ? aDate.getTime() : Number.NEGATIVE_INFINITY;
-    const bTime = bDate ? bDate.getTime() : Number.NEGATIVE_INFINITY;
-
-    if (aTime !== bTime) return bTime - aTime;
-
-    if (typeof a.id === "number" && typeof b.id === "number") {
-      return b.id - a.id;
-    }
-    return String(b.id).localeCompare(String(a.id), undefined, { numeric: true });
-  });
+  // Newest first; the higher id wins when two updates share a timestamp.
+  const timeOf = (update) => parseUtc(update.created_at)?.getTime() ?? 0;
+  const sortedUpdates = [...updates].sort(
+    (a, b) => timeOf(b) - timeOf(a) || b.id - a.id,
+  );
 
   return (
     <div className="timeline-page">
@@ -126,7 +120,7 @@ export default function Timeline({ user, connection, onBack }) {
             type="submit"
             disabled={!body.trim() || actionLoading}
           >
-            {actionLoading ? "Posting…" : "Post update"}
+            {pendingAction === "post" ? "Posting…" : "Post update"}
           </button>
         </div>
       </form>
@@ -143,9 +137,7 @@ export default function Timeline({ user, connection, onBack }) {
               <li className="update-row" key={update.id}>
                 <div className="update-meta">
                   <strong>
-                    {authorId(update) === user.id
-                      ? "You"
-                      : update.author?.username ?? friend.username}
+                    {update.author_id === user.id ? "You" : friend.username}
                   </strong>
                   <span className="muted">
                     {formatInTimeZone(update.created_at, user.timezone)}
@@ -156,6 +148,7 @@ export default function Timeline({ user, connection, onBack }) {
                   <div className="update-edit">
                     <textarea
                       className="timeline-textarea"
+                      aria-label="Edit update"
                       value={editBody}
                       onChange={(event) => setEditBody(event.target.value)}
                       maxLength={100}
@@ -168,7 +161,7 @@ export default function Timeline({ user, connection, onBack }) {
                           onClick={() => saveEdit(update.id)}
                           disabled={!editBody.trim() || actionLoading}
                         >
-                          Save
+                          {pendingAction === "edit" ? "Saving…" : "Save"}
                         </button>
                         <button
                           type="button"
@@ -184,7 +177,7 @@ export default function Timeline({ user, connection, onBack }) {
                 ) : (
                   <>
                     <p className="update-body">{update.body}</p>
-                    {authorId(update) === user.id && (
+                    {update.author_id === user.id && (
                       <div className="actions">
                         <button
                           type="button"
