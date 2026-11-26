@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Same envelope as components/Envelope.jsx, purple (#674380) on a cream tile -->
+  <rect width="32" height="32" rx="7" fill="#faf6f0" />
+  <g transform="translate(0 5)">
+    <rect x="1.5" y="1.5" width="29" height="19" rx="3" fill="none" stroke="#674380" stroke-width="2.5" />
+    <path d="M2.5 3 L16 13 L29.5 3" fill="none" stroke="#674380" stroke-width="2.5" stroke-linejoin="round" />
+  </g>
+</svg>

@@ -61,8 +61,12 @@ We reviewed the suggested plan and adjusted it:
     - Step 6: `get_connection_for_member` and `get_own_update` in `access.py`, and JSON error responses in `app.py`. Tested in `tests/test_access_connections.py` and `tests/test_app.py`.
     - Step 7: updates backend in `routes/updates.py`: list, post, edit, and delete, with UTC timestamps. Tested in `tests/test_updates.py`.
     - Step 8: Timeline page (`Timeline.jsx`): updates are grouped by day, newest first, with send times in both users' time zones.
+    - Step 9: full workflow and edge cases checked against PostgreSQL through the Vite proxy, with test accounts in Bangkok, London, New York, and UTC:
+        - API run: multiple connections per user, declined and re-sent invites, duplicate and self invites, private updates per connection, owner-only edit and delete, the 100-character limit, removed connections, and logout.
+        - Time zones: real update timestamps shown correctly in each user's zone, including a moment that falls on different days in Bangkok and New York.
+        - Browser walkthrough (headless Chrome, two users in different time zones, plus a phone-width view): landing, sign-up, login, invite, accept, timeline post/edit/delete, the other user's view, remove connection, and logout.
 - **Remaining**
-    - Step 9: full workflow and edge-case testing, including a manual check against PostgreSQL.
+    - Nothing from the plan.
 - **Revisions**
     - Fixed step 1 test setup: added `pytest.ini` and moved `db` into `models.py`.
     - All backend routes use the `/api` prefix.

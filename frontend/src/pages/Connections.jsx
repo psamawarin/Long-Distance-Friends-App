@@ -66,8 +66,9 @@ export default function Connections({
     setPendingAction(kind);
     try {
       await action();
-      if (successMessage) setNotice(successMessage);
+      // Reload first so the message and the updated list appear together.
       await loadConnections();
+      if (successMessage) setNotice(successMessage);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -85,8 +86,8 @@ export default function Connections({
     try {
       await sendInvite(trimmedUsername);
       setUsername("");
-      setInviteResult({ ok: true, text: "Invite sent!" });
       await loadConnections();
+      setInviteResult({ ok: true, text: "Invite sent!" });
     } catch (err) {
       setInviteResult({ ok: false, text: INVITE_MESSAGES[err.message] ?? err.message });
     } finally {

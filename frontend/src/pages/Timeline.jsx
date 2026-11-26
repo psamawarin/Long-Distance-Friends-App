@@ -108,10 +108,13 @@ export default function Timeline({
     return performAction("delete", () => deleteUpdate(updateId));
   }
 
-  function postmark(createdAt) {
-    const mine = formatClock(createdAt, myZone);
-    if (sameZone) return `Sent ${mine}`;
-    return `Sent ${formatClock(createdAt, friendZone)} ${friendCity} · ${mine} your time`;
+  // The sender's time comes first: "Sent 2:00 AM London · 9:00 AM your time" on
+  // the friend's cards, "Sent 9:00 AM your time · 2:00 AM London" on your own.
+  function postmark(createdAt, isMine) {
+    const yourTime = `${formatClock(createdAt, myZone)} your time`;
+    if (sameZone) return `Sent ${formatClock(createdAt, myZone)}`;
+    const friendTime = `${formatClock(createdAt, friendZone)} ${friendCity}`;
+    return isMine ? `Sent ${yourTime} · ${friendTime}` : `Sent ${friendTime} · ${yourTime}`;
   }
 
   // Newest first; the higher id wins when two updates share a timestamp.
@@ -205,7 +208,7 @@ export default function Timeline({
           {editing
             ? renderEditForm(update)
             : <p className="postcard-body">{update.body}</p>}
-          <p className="postmark">{postmark(update.created_at)}</p>
+          <p className="postmark">{postmark(update.created_at, mine)}</p>
         </article>
       </li>
     );
