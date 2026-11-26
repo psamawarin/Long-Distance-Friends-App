@@ -155,7 +155,8 @@ button.link {
   background: var(--cream);
 }
 
-/* White bar across the full width: the negative margins cancel the page padding */
+/* Purple bar across the full width: the negative margins cancel the page padding.
+   Text and icons on it are white (10.6:1) or lavender (8.6:1). */
 .app-header {
   display: flex;
   align-items: center;
@@ -163,8 +164,7 @@ button.link {
   gap: 1rem;
   margin: -1.25rem -1.5rem 0;
   padding: 0.85rem 1.5rem;
-  background: #fff;
-  border-bottom: 1px solid var(--grey-200);
+  background: var(--purple-dark);
 }
 
 .app-brand {
@@ -174,13 +174,29 @@ button.link {
   margin: 0;
   font-weight: 700;
   font-size: 1.1rem;
-  color: var(--navy);
+  color: #fff;
 }
 
 .app-logo {
   width: 1.75rem;
   height: 1.2rem;
-  color: var(--purple);
+  color: var(--lavender);
+}
+
+/* Log out: light outline on the purple bar */
+.app-page .app-header button.button-secondary {
+  color: #fff;
+  background: transparent;
+  border-color: rgb(255 255 255 / 0.55);
+}
+
+.app-page .app-header button.button-secondary:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.12);
+}
+
+/* Focus ring that shows up on purple */
+.app-header button:focus-visible {
+  outline-color: var(--lavender);
 }
 
 .app-page button.button-secondary {
@@ -609,9 +625,10 @@ button.link {
   overflow: hidden;   /* the pigeon is cut off by the page's bottom-right edge */
 }
 
+/* "Log in" link in the purple header */
 .landing-page button.link.landing-login-link {
   font-weight: 600;
-  color: var(--purple);
+  color: var(--lavender);
 }
 
 .landing-main {
@@ -619,9 +636,68 @@ button.link {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   align-items: center;
   gap: 2rem;
+  align-content: center;   /* hero and steps sit together in the middle of the window */
+  row-gap: clamp(2rem, 6vh, 4rem);
   max-width: 64rem;
-  min-height: calc(100dvh - 8rem);
+  min-height: calc(100dvh - 7rem);
   margin: 0 auto;
+  padding: 1.5rem 0;
+}
+
+/* "How it works": a row of three steps under the hero. Kept out of the right
+   quarter of the window, where the pigeon peeks in. */
+.landing-steps {
+  grid-column: 1 / -1;
+  width: min(100%, calc(75vw - max(1.5rem, (100vw - 64rem) / 2) - 2rem));
+}
+
+.landing-steps h2 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  color: var(--navy);
+}
+
+.landing-steps ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Light lavender, a touch lighter but more purple than --lavender (your postcards);
+   grey-600 text on it is 4.7:1 */
+.landing-steps li {
+  padding: 1rem 1.1rem;
+  background: #ebe3f0;
+  border: 1.5px solid #dccfe5;
+  border-radius: 16px;
+}
+
+.landing-step-number {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--purple-dark);
+  border-radius: 50%;
+}
+
+.landing-steps h3 {
+  margin: 0.6rem 0 0.25rem;
+  font-size: 1rem;
+  color: var(--navy);
+}
+
+.landing-steps p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--grey-600);
 }
 
 .landing-intro h1 {
@@ -650,24 +726,68 @@ button.link {
   border-radius: 999px;
 }
 
-/* Sits up and to the left of the pigeon, slightly tilted like a dropped postcard.
+/* Example postcards: up and to the left of the pigeon, each tilted a little
+   differently, popping in one after another when the page loads.
    (The tilted pigeon below is the same pose as on the sign-up/login pages.) */
 .landing-example {
   justify-self: start;
-  margin: 0 0 8rem;
-  transform: rotate(-4deg);
+  margin: 0;
 }
 
-.landing-example .postcard {
-  width: min(20rem, 100%);
+.landing-cards {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-card {
+  --tilt: -4deg;
+  --shift: 0rem;
+  margin-left: var(--shift);
+  transform: rotate(var(--tilt));
+  animation: postcard-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+.landing-card:nth-child(1) { animation-delay: 0.25s; }
+.landing-card:nth-child(2) { --tilt: 3deg; --shift: 3rem; animation-delay: 1.05s; }
+.landing-card:nth-child(3) { --tilt: -2deg; --shift: 0.75rem; animation-delay: 1.85s; }
+
+@keyframes postcard-pop {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.85) rotate(var(--tilt));
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--tilt));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-card {
+    animation: none;
+  }
+}
+
+/* Wide enough for the longest postmark to stay on one line */
+.landing-cards .postcard {
+  width: min(21.5rem, 100%);
   box-shadow: 0 12px 28px rgb(19 41 79 / 0.12);
 }
 
+/* No ⋯ menu on the examples, so "You" cards don't need the extra room */
+.landing-cards .postcard-mine {
+  padding-right: 4rem;
+}
+
+/* Grows with the window: about 22rem on a laptop, up to 30rem on large screens */
 .landing-pigeon {
   position: absolute;
-  right: -3rem;
-  bottom: -5rem;
-  width: 16rem;
+  right: -4rem;
+  bottom: -7rem;
+  width: clamp(18rem, 28vw, 30rem);
   height: auto;
   transform: rotate(-12deg);
 }
@@ -685,6 +805,19 @@ button.link {
   .landing-example {
     justify-self: center;
     margin: 0;
+  }
+
+  .landing-steps {
+    width: auto;
+    margin-top: 0;
+  }
+
+  .landing-steps ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing-card:nth-child(n) {
+    --shift: 0rem;
   }
 
   .landing-pigeon {

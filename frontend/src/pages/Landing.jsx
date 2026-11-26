@@ -1,6 +1,36 @@
 import Envelope from "../components/Envelope.jsx";
 import Pigeon from "../components/Pigeon.jsx";
 
+// Example postcards as seen by someone in London, using the same postmark
+// format as Timeline: the sender's time first, then the other person's.
+const EXAMPLE_CARDS = [
+  {
+    stamp: "M",
+    body: "Morning! Just tried the noodle place you told me about.",
+    postmark: "Sent 9:00 AM Bangkok · 2:00 AM your time",
+  },
+  {
+    mine: true,
+    stamp: "You",
+    body: "Save me a seat! Off to bed now.",
+    postmark: "Sent 2:05 AM your time · 9:05 AM Bangkok",
+  },
+  {
+    stamp: "J",
+    body: "Snow day here, building a snowman later.",
+    postmark: "Sent 8:10 PM New York · 1:10 AM your time",
+  },
+];
+
+const STEPS = [
+  { title: "Sign up", text: "Create an account and pick your time zone." },
+  { title: "Invite a friend", text: "Send an invite by username. Once they accept, you're connected." },
+  {
+    title: "Send postcards",
+    text: "Share updates of up to 100 characters that only the two of you can see, with times in both your zones.",
+  },
+];
+
 // Logged-out home page: what the app is, with Sign up and Log in buttons and
 // an example postcard next to the pigeon.
 export default function Landing({ onShowSignup, onShowLogin }) {
@@ -34,14 +64,32 @@ export default function Landing({ onShowSignup, onShowLogin }) {
         </section>
 
         <figure className="landing-example">
-          <figcaption className="visually-hidden">Example postcard</figcaption>
-          <article className="postcard postcard-theirs">
-            <span className="stamp" aria-hidden="true">M</span>
-            <p className="postcard-body">Morning! Just tried the noodle place you told me about.</p>
-            {/* Same format as Timeline's postmark: friend's time and city, then yours */}
-            <p className="postmark">Sent 9:00 AM Bangkok · 2:00 AM your time</p>
-          </article>
+          <figcaption className="visually-hidden">Example postcards</figcaption>
+          <ul className="landing-cards">
+            {EXAMPLE_CARDS.map((card) => (
+              <li key={card.body} className="landing-card">
+                <article className={`postcard ${card.mine ? "postcard-mine" : "postcard-theirs"}`}>
+                  <span className="stamp" aria-hidden="true">{card.stamp}</span>
+                  <p className="postcard-body">{card.body}</p>
+                  <p className="postmark">{card.postmark}</p>
+                </article>
+              </li>
+            ))}
+          </ul>
         </figure>
+
+        <section className="landing-steps" aria-labelledby="how-it-works">
+          <h2 id="how-it-works">How it works</h2>
+          <ol>
+            {STEPS.map((step, index) => (
+              <li key={step.title}>
+                <span className="landing-step-number" aria-hidden="true">{index + 1}</span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
       </main>
 
       <Pigeon className="landing-pigeon" />
