@@ -1137,32 +1137,56 @@ button.link {
   }
 }
 
-/* Sign-up and login: two columns, form on the left, pigeon mascot on the right */
-.auth-page {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+/* Sign-up and login: the purple header on top, then two columns with the form
+   on the left and the pigeon mascot on the right. */
+.auth-shell {
+  --lavender: #e8e2ea;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--cream);
-  overflow: hidden;
 }
 
-.auth-brand {
-  position: absolute;
-  top: 1.25rem;
-  left: 1.5rem;
+/* The shared header normally cancels .app-page's padding; this page has none */
+.auth-shell .app-header {
   margin: 0;
-  font-weight: 700;
-  font-size: 1.1rem;
-  color: var(--navy);
+}
+
+/* Header text links ("← Home", the landing page's "Log in") in lavender */
+.app-header button.link {
+  font-weight: 600;
+  color: var(--lavender);
+}
+
+/* The brand doubles as a link home: looks like the brand, not a link */
+.app-header button.link.app-brand-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The form and mascot columns have a capped width and are centred as a pair,
+   so on wide screens the pigeon stays close to the form instead of drifting
+   to the far edge. */
+.auth-page {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 28rem) minmax(0, 32rem);
+  justify-content: center;
+  column-gap: 2rem;
+  overflow: hidden;
 }
 
 .auth-form-col {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 5rem 1.5rem 3rem;
+  padding: 3rem 1.5rem;
 }
 
 .auth-form {
@@ -1259,6 +1283,30 @@ button.link {
   min-height: 32rem;
 }
 
+/* Dashed flight path: from the top of the column down to the pigeon's head,
+   as if it just flew in. The SVG box ends at the head (about 0.42 pigeon-widths
+   from the column's right edge and 0.62 from its bottom), so the curve finishes
+   behind the bird. The SVG stretches to fit; non-scaling-stroke keeps the
+   line width and dashes even. It comes first, so it sits behind everything. */
+.auth-flight-path {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* SVGs don't stretch between top/bottom like boxes do, so size explicitly */
+  width: calc(100% - var(--pigeon-size) * 0.42);
+  height: calc(100% - var(--pigeon-size) * 0.62);
+  overflow: visible;
+  color: var(--purple-border);
+}
+
+.auth-flight-path path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-dasharray: 10 10;
+  stroke-linecap: round;
+}
+
 /* Placed relative to the pigeon's size so the tail always points at its head. */
 .speech-bubble {
   position: absolute;
@@ -1301,12 +1349,15 @@ button.link {
 }
 
 /* Tilted and cut off by the bottom-right edge, as if peeking in */
+/* overflow: visible lets the body run past the SVG's box so it's cut off by
+   the bottom of the page rather than by a diagonal edge mid-page. */
 .auth-pigeon {
   position: absolute;
   right: -4rem;
   bottom: -5rem;
   width: var(--pigeon-size);
   height: auto;
+  overflow: visible;
   transform: rotate(-12deg);
 }
 

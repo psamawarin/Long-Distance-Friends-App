@@ -34,7 +34,7 @@ first and shown in each user's local time. Refer to `README.md` for product deta
     - `frontend/src/pages/Connections.jsx`: greeting, invite form, invites received/sent, accept/decline, and the connection list with each friend's local time.
     - `frontend/src/pages/Timeline.jsx`: postcard-style update form and timeline for one connection.
     - `frontend/src/components/AppHeader.jsx`: logo and Log out header shared by the logged-in pages; `OptionsMenu.jsx` is the shared "⋯" actions menu
-    - `frontend/src/components/AuthLayout.jsx`: shared two-column sign-up/login layout with the speech bubble; `Pigeon.jsx` is the SVG mascot and `Envelope.jsx` the envelope icon
+    - `frontend/src/components/AuthLayout.jsx`: shared sign-up/login layout: purple header with a way back to the landing page, then the form and the pigeon; `Pigeon.jsx` is the SVG mascot and `Envelope.jsx` the envelope icon
     - `frontend/src/components/ErrorScreen.jsx`: animated ASCII error pages (404, 403, 500, 503, and crashes via `ErrorBoundary.jsx`); preview with `/error/<code>` in development
     - `frontend/src/utils/time.js`: conversion and formatting of UTC timestamps in the user's local timezone.
 

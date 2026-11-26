@@ -82,6 +82,7 @@ function App() {
       <Signup
         onSignedUp={() => showPage("login", "Account created. Please log in.")}
         onShowLogin={() => showPage("login")}
+        onShowHome={() => showPage("landing")}
       />
     );
   }
@@ -95,6 +96,7 @@ function App() {
         showPage("home");
       }}
       onShowSignup={() => showPage("signup")}
+      onShowHome={() => showPage("landing")}
     />
   );
 }

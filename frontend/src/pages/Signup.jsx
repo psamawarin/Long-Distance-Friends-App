@@ -12,7 +12,7 @@ function timeZoneOptions(current) {
   return [...new Set(["UTC", current, ...zones])];
 }
 
-export default function Signup({ onSignedUp, onShowLogin }) {
+export default function Signup({ onSignedUp, onShowLogin, onShowHome }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [timezone, setTimezone] = useState(browserTimeZone);
@@ -40,6 +40,7 @@ export default function Signup({ onSignedUp, onShowLogin }) {
       subtitle="Create your free account."
       bubbleLabel="Stay connected!"
       bubbleText="Nice to meet you :D"
+      onShowHome={onShowHome}
     >
       <form onSubmit={handleSubmit}>
         <label>

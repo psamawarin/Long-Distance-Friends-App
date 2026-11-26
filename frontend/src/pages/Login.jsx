@@ -3,7 +3,7 @@ import { useState } from "react";
 import { login } from "../api.js";
 import AuthLayout from "../components/AuthLayout.jsx";
 
-export default function Login({ notice, warning, onLoggedIn, onShowSignup }) {
+export default function Login({ notice, warning, onLoggedIn, onShowSignup, onShowHome }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -28,6 +28,7 @@ export default function Login({ notice, warning, onLoggedIn, onShowSignup }) {
       subtitle="Log in to see what your friends are up to."
       bubbleLabel="Stay connected!"
       bubbleText="Good to see you again!"
+      onShowHome={onShowHome}
     >
       {notice && <p className="notice">{notice}</p>}
       {warning && <p className="error" role="alert">{warning}</p>}
