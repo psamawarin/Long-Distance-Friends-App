@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   deleteUpdate,
@@ -11,8 +11,15 @@ import OptionsMenu from "../components/OptionsMenu.jsx";
 import Pigeon from "../components/Pigeon.jsx";
 import { dayKey, dayLabel, formatClock, parseUtc, zoneCity } from "../utils/time.js";
 import useNow from "../utils/useNow.js";
+import usePolling, { POLL_INTERVAL_MS } from "../utils/usePolling.js";
 
 const MAX_LENGTH = 100;
+
+// Shown in place of the timeline when the user can no longer read it.
+const ACCESS_MESSAGES = {
+  401: "Your session ended. Please log in again.",
+  403: "This connection was removed.",
+};
 
 export default function Timeline({
   user,
@@ -31,6 +38,12 @@ export default function Timeline({
   // Which action is in flight ("post", "edit" or "delete"), or null.
   const [pendingAction, setPendingAction] = useState(null);
   const actionLoading = pendingAction !== null;
+  // Set when the timeline can't be read anymore (connection removed or
+  // session ended); polling stops and the postcards are hidden.
+  const [accessMessage, setAccessMessage] = useState("");
+  // Refs, because the polling timer must see the current values.
+  const pendingActionRef = useRef(null);
+  const requestIdRef = useRef(0);
   const now = useNow();
 
   const friend = connection.requester.id === user.id
@@ -41,30 +54,61 @@ export default function Timeline({
   const friendCity = zoneCity(friendZone);
   const sameZone = myZone === friendZone;
 
-  async function loadUpdates() {
+  // On a 401 or 403 the user can't read this timeline anymore: hide the
+  // postcards (they're private to the connection) and stop polling.
+  // Returns true if the error was handled this way.
+  function handleLostAccess(err) {
+    const message = ACCESS_MESSAGES[err.status];
+    if (!message) return false;
+    setUpdates([]);
+    setAccessMessage(message);
+    return true;
+  }
+
+  // Fetches the updates. Only the newest request may change state, so a slow
+  // response can't overwrite fresher data. A silent fetch (polling) shows no
+  // loading text or error banner; a failure just waits for the next poll.
+  async function fetchUpdates({ silent = false } = {}) {
+    const requestId = ++requestIdRef.current;
+    const isLatest = () => requestId === requestIdRef.current;
     try {
-      setUpdates(await listUpdates(connection.id));
+      const data = await listUpdates(connection.id);
+      if (isLatest()) setUpdates(data);
     } catch (err) {
-      setError(err.message);
+      if (!isLatest()) return;
+      if (!handleLostAccess(err) && !silent) {
+        setError(err.message);
+      }
     } finally {
-      setLoading(false);
+      if (isLatest() && !silent) setLoading(false);
     }
   }
 
+  // Poll only between actions; each action reloads the list itself.
+  function refreshUpdates() {
+    if (pendingActionRef.current) return undefined;
+    return fetchUpdates({ silent: true });
+  }
+
   useEffect(() => {
-    loadUpdates();
+    setAccessMessage("");
+    fetchUpdates();
   }, [connection.id]);
+
+  usePolling(refreshUpdates, POLL_INTERVAL_MS, !loading && !accessMessage);
 
   async function performAction(kind, action, onSuccess) {
     setError("");
+    pendingActionRef.current = kind;
     setPendingAction(kind);
     try {
       await action();
       onSuccess?.();
-      await loadUpdates();
+      await fetchUpdates();
     } catch (err) {
-      setError(err.message);
+      if (!handleLostAccess(err)) setError(err.message);
     } finally {
+      pendingActionRef.current = null;
       setPendingAction(null);
     }
   }
@@ -141,7 +185,7 @@ export default function Timeline({
       <OptionsMenu
         className="postcard-menu"
         label="Postcard options"
-        disabled={actionLoading}
+        disabled={actionLoading || Boolean(accessMessage)}
         items={[
           { label: "Edit", onSelect: () => startEditing(update) },
           { label: "Delete", danger: true, onSelect: () => handleDelete(update.id) },
@@ -168,7 +212,7 @@ export default function Timeline({
               type="button"
               className="send"
               onClick={() => saveEdit(update.id)}
-              disabled={!editBody.trim() || actionLoading}
+              disabled={!editBody.trim() || actionLoading || Boolean(accessMessage)}
             >
               {pendingAction === "edit" ? "Saving…" : "Save"}
             </button>
@@ -231,6 +275,8 @@ export default function Timeline({
           </div>
         </div>
 
+        {accessMessage && <p className="error" role="alert">{accessMessage}</p>}
+
         <form className="compose" onSubmit={handlePost}>
           <label className="visually-hidden" htmlFor="compose-body">
             Postcard to {friend.username}
@@ -243,12 +289,13 @@ export default function Timeline({
             onChange={(event) => setBody(event.target.value)}
             maxLength={MAX_LENGTH}
             rows={2}
+            disabled={Boolean(accessMessage)}
           />
           <div className="compose-side">
             <button
               type="submit"
               className="send"
-              disabled={!body.trim() || actionLoading}
+              disabled={!body.trim() || actionLoading || Boolean(accessMessage)}
             >
               {pendingAction === "post" ? "Sending…" : "Send"}
             </button>
@@ -259,7 +306,7 @@ export default function Timeline({
         {error && <p className="error" role="alert">{error}</p>}
         {loading && <p className="muted">Loading…</p>}
 
-        {!loading && days.length === 0 && (
+        {!loading && !accessMessage && days.length === 0 && (
           <div className="tl-empty">
             <div className="tl-empty-bubble">
               <p>No postcards yet. Send the first one!</p>

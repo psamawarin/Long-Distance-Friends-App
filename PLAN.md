@@ -36,6 +36,17 @@ timeline, with the posting time shown in each user's local time zone.
 9. **Test edge cases and full workflow**: 
     - Run the whole workflow from start to finish with test accounts and non sensitive data.
     - Test multiple connections, unauthorized access, declined invites, removed connections, editing or deleting another user's update, and time zone display.
+10. **Sort connections by latest update (Added after checkpoint)**:
+    - Backend: add `last_update_at` to each accepted connection in `GET /api/connections` and sort by it, newest first. Connections with no updates fall back to the connection's `created_at`. Edits don't move a connection; deleting the newest update does.
+    - Frontend: keep the order the backend sends.
+    - Check with three connections that receive updates in a mixed order.
+11. **Auto-refresh the Connections and Timeline pages (Added after checkpoint)**:
+    - Frontend: poll the existing list endpoints every 20 seconds, paused in background tabs.
+    - Check with two browsers that new updates, edits, deletes, and invites appear without reloading, and that a removed connection or ended session stops polling.
+12. **Rate-limit invites and updates (Added after checkpoint)**:
+    - Backend: limit sending invites and posting/editing updates per user; return 429 as `{"error": "message"}`. Leave the polled list endpoints unlimited.
+    - Frontend: show the 429 message on the invite and compose forms.
+    - Check that the request after the limit returns 429 and normal use is not affected.
 
 ## Plan review
 We reviewed the suggested plan and adjusted it:
@@ -65,8 +76,15 @@ We reviewed the suggested plan and adjusted it:
         - API run: multiple connections per user, declined and re-sent invites, duplicate and self invites, private updates per connection, owner-only edit and delete, the 100-character limit, removed connections, and logout.
         - Time zones: real update timestamps shown correctly in each user's zone, including a moment that falls on different days in Bangkok and New York.
         - Browser walkthrough (headless Chrome, two users in different time zones, plus a phone-width view): landing, sign-up, login, invite, accept, timeline post/edit/delete, the other user's view, remove connection, and logout.
+    - Step 11: auto-refresh with `utils/usePolling.js` in `Connections.jsx` and `Timeline.jsx`. Checked with `npm run build`.
+        - Both pages poll every 20 seconds. Polling pauses in background tabs.
+        - Background refreshes show no loading text or error banner; a failed poll is retried on the next one.
+        - The Connections page shows a message when an invite is accepted or declined, or a new invite arrives. A friend removing the connection is not announced.
+        - If the friend removes the connection, the Timeline hides its postcards, shows "This connection was removed." and stops polling. If the session ends, both pages clear their data, show "Your session ended. Please log in again." and stop polling.
 - **Remaining**
-    - Nothing from the plan.
+    - Step 10: sort connections by latest update.
+    - Step 11: two-browser check of auto-refresh.
+    - Step 12: rate limits.
 - **Revisions**
     - Fixed step 1 test setup: added `pytest.ini` and moved `db` into `models.py`.
     - All backend routes use the `/api` prefix.
@@ -91,7 +109,8 @@ We reviewed the suggested plan and adjusted it:
         - Invite codes were dropped, invites are sent by username only.
         - Sent invites cannot be cancelled yet.
         - The greeting counts friends and invites from the connections list rather than who posted today.
+    - Steps 10–12 were added after the first plan was finished. Auto-refresh uses polling rather than real-time push, since real-time chat stays out of scope.
 - **Known limitations**
     - Logout clears the browser's cookie, but a copied session cookie stays valid until `SECRET_KEY` changes.
     - A 403 for someone else's connection or update reveals that the id exists.
-    - Pages don't refresh on their own, so new updates and invites only appear after a reloading the page.
+    - Pages refresh by polling every 20 seconds, not in real time, so new updates and invites can take up to 20 seconds to appear.

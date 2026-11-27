@@ -37,6 +37,7 @@ first and shown in each user's local time. Refer to `README.md` for product deta
     - `frontend/src/components/AuthLayout.jsx`: shared sign-up/login layout: purple header with a way back to the landing page, then the form and the pigeon; `Pigeon.jsx` is the SVG mascot and `Envelope.jsx` the envelope icon
     - `frontend/src/components/ErrorScreen.jsx`: animated ASCII error pages (404, 403, 500, 503, and crashes via `ErrorBoundary.jsx`); preview with `/error/<code>` in development
     - `frontend/src/utils/time.js`: conversion and formatting of UTC timestamps in the user's local timezone.
+    - `frontend/src/utils/usePolling.js`: re-runs a fetch every 20 seconds while the tab is visible; used by the Connections and Timeline pages to refresh on their own.
 
 ## Change boundaries
 - Preserve the two-user connection model and private updates.
