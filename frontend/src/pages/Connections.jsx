@@ -87,6 +87,16 @@ export default function Connections({
     setPendingAction(null);
   }
 
+  // The session ended (401): hide the lists and stop polling. Requests still
+  // in flight are invalidated so none can bring the lists back.
+  function endSession() {
+    requestIdRef.current += 1;
+    connectionsRef.current = EMPTY_CONNECTIONS;
+    setConnections(EMPTY_CONNECTIONS);
+    setLoading(false);
+    setSessionEnded(true);
+  }
+
   // Fetches the lists. Only the newest request may change state, so a slow
   // response can't overwrite fresher data. A silent fetch (polling) shows no
   // loading text or error banner, and announces what the other person changed.
@@ -103,9 +113,7 @@ export default function Connections({
     } catch (err) {
       if (!isLatest()) return;
       if (err.status === 401) {
-        connectionsRef.current = EMPTY_CONNECTIONS;
-        setConnections(EMPTY_CONNECTIONS);
-        setSessionEnded(true);
+        endSession();
       } else if (!silent) {
         setError(err.message);
       }
@@ -136,7 +144,7 @@ export default function Connections({
       await fetchConnections();
       if (successMessage) setNotice(successMessage);
     } catch (err) {
-      if (err.status === 401) setSessionEnded(true);
+      if (err.status === 401) endSession();
       else setError(err.message);
     } finally {
       endAction();
@@ -156,7 +164,7 @@ export default function Connections({
       await fetchConnections();
       setInviteResult({ ok: true, text: "Invite sent!" });
     } catch (err) {
-      if (err.status === 401) setSessionEnded(true);
+      if (err.status === 401) endSession();
       else setInviteResult({ ok: false, text: INVITE_MESSAGES[err.message] ?? err.message });
     } finally {
       endAction();
