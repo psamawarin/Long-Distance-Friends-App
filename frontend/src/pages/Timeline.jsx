@@ -60,7 +60,10 @@ export default function Timeline({
   function handleLostAccess(err) {
     const message = ACCESS_MESSAGES[err.status];
     if (!message) return false;
+    // Invalidate requests still in flight so none can restore the postcards.
+    requestIdRef.current += 1;
     setUpdates([]);
+    setLoading(false);
     setAccessMessage(message);
     return true;
   }
@@ -315,7 +318,7 @@ export default function Timeline({
           </div>
         )}
 
-        {!loading && days.length > 0 && (
+        {!loading && !accessMessage && days.length > 0 && (
           <div className="tl">
             {days.map((day) => (
               <section key={day.key}>
