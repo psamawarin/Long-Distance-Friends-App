@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   acceptInvite,
@@ -12,6 +12,35 @@ import OptionsMenu from "../components/OptionsMenu.jsx";
 import Pigeon from "../components/Pigeon.jsx";
 import { formatClock, zoneCity } from "../utils/time.js";
 import useNow from "../utils/useNow.js";
+import usePolling, { POLL_INTERVAL_MS } from "../utils/usePolling.js";
+
+const EMPTY_CONNECTIONS = { pending_received: [], pending_sent: [], accepted: [] };
+const SESSION_ENDED_MESSAGE = "Your session ended. Please log in again.";
+
+// What the other person changed between two lists, e.g. "alice accepted your
+// invite!". Used after a background refresh; returns "" when nothing changed.
+function describeChanges(before, after) {
+  const messages = [];
+  const acceptedIds = new Set(after.accepted.map((connection) => connection.id));
+  const sentIds = new Set(after.pending_sent.map((connection) => connection.id));
+  // A sent invite stops being pending only when it's accepted or declined.
+  for (const connection of before.pending_sent) {
+    if (sentIds.has(connection.id)) continue;
+    const name = connection.recipient.username;
+    messages.push(
+      acceptedIds.has(connection.id)
+        ? `${name} accepted your invite!`
+        : `${name} declined your invite.`,
+    );
+  }
+  const receivedIds = new Set(before.pending_received.map((connection) => connection.id));
+  for (const connection of after.pending_received) {
+    if (!receivedIds.has(connection.id)) {
+      messages.push(`You have a new invite from ${connection.requester.username}.`);
+    }
+  }
+  return messages.join(" ");
+}
 
 // Backend invite errors -> the wording shown under the invite field.
 const INVITE_MESSAGES = {
@@ -30,11 +59,7 @@ export default function Connections({
   loggingOut,
   logoutError,
 }) {
-  const [connections, setConnections] = useState({
-    pending_received: [],
-    pending_sent: [],
-    accepted: [],
-  });
+  const [connections, setConnections] = useState(EMPTY_CONNECTIONS);
   const [username, setUsername] = useState("");
   // Result of the last invite: { ok: boolean, text: string } or null.
   const [inviteResult, setInviteResult] = useState(null);
@@ -44,35 +69,77 @@ export default function Connections({
   // Which action is in flight ("invite", "accept", "decline" or "remove"), or null.
   const [pendingAction, setPendingAction] = useState(null);
   const actionLoading = pendingAction !== null;
+  // Set when a request returns 401; polling stops and the lists are hidden.
+  const [sessionEnded, setSessionEnded] = useState(false);
+  // Refs, because the polling timer must see the current values.
+  const pendingActionRef = useRef(null);
+  const requestIdRef = useRef(0);
+  const connectionsRef = useRef(EMPTY_CONNECTIONS);
   const now = useNow();
 
-  async function loadConnections() {
+  function startAction(kind) {
+    pendingActionRef.current = kind;
+    setPendingAction(kind);
+  }
+
+  function endAction() {
+    pendingActionRef.current = null;
+    setPendingAction(null);
+  }
+
+  // Fetches the lists. Only the newest request may change state, so a slow
+  // response can't overwrite fresher data. A silent fetch (polling) shows no
+  // loading text or error banner, and announces what the other person changed.
+  async function fetchConnections({ silent = false } = {}) {
+    const requestId = ++requestIdRef.current;
+    const isLatest = () => requestId === requestIdRef.current;
     try {
-      setConnections(await listConnections());
+      const data = await listConnections();
+      if (!isLatest()) return;
+      const changes = silent ? describeChanges(connectionsRef.current, data) : "";
+      connectionsRef.current = data;
+      setConnections(data);
+      if (changes) setNotice(changes);
     } catch (err) {
-      setError(err.message);
+      if (!isLatest()) return;
+      if (err.status === 401) {
+        connectionsRef.current = EMPTY_CONNECTIONS;
+        setConnections(EMPTY_CONNECTIONS);
+        setSessionEnded(true);
+      } else if (!silent) {
+        setError(err.message);
+      }
     } finally {
-      setLoading(false);
+      if (isLatest() && !silent) setLoading(false);
     }
   }
 
+  // Poll only between actions; each action reloads the lists itself.
+  function refreshConnections() {
+    if (pendingActionRef.current) return undefined;
+    return fetchConnections({ silent: true });
+  }
+
   useEffect(() => {
-    loadConnections();
+    fetchConnections();
   }, []);
+
+  usePolling(refreshConnections, POLL_INTERVAL_MS, !loading && !sessionEnded);
 
   async function performAction(kind, action, successMessage) {
     setError("");
     setNotice("");
-    setPendingAction(kind);
+    startAction(kind);
     try {
       await action();
       // Reload first so the message and the updated list appear together.
-      await loadConnections();
+      await fetchConnections();
       if (successMessage) setNotice(successMessage);
     } catch (err) {
-      setError(err.message);
+      if (err.status === 401) setSessionEnded(true);
+      else setError(err.message);
     } finally {
-      setPendingAction(null);
+      endAction();
     }
   }
 
@@ -82,16 +149,17 @@ export default function Connections({
     if (!trimmedUsername) return;
 
     setInviteResult(null);
-    setPendingAction("invite");
+    startAction("invite");
     try {
       await sendInvite(trimmedUsername);
       setUsername("");
-      await loadConnections();
+      await fetchConnections();
       setInviteResult({ ok: true, text: "Invite sent!" });
     } catch (err) {
-      setInviteResult({ ok: false, text: INVITE_MESSAGES[err.message] ?? err.message });
+      if (err.status === 401) setSessionEnded(true);
+      else setInviteResult({ ok: false, text: INVITE_MESSAGES[err.message] ?? err.message });
     } finally {
-      setPendingAction(null);
+      endAction();
     }
   }
 
@@ -259,7 +327,7 @@ export default function Connections({
           <button
             type="submit"
             className="send"
-            disabled={!username.trim() || actionLoading}
+            disabled={!username.trim() || actionLoading || sessionEnded}
           >
             {pendingAction === "invite" ? "Inviting…" : "Invite"}
           </button>
@@ -291,6 +359,7 @@ export default function Connections({
 
         <div className="cx-status">
           {logoutError && <p className="error" role="alert">{logoutError}</p>}
+          {sessionEnded && <p className="error" role="alert">{SESSION_ENDED_MESSAGE}</p>}
           {error && <p className="error" role="alert">{error}</p>}
           {notice && <p className="notice" role="status">{notice}</p>}
         </div>

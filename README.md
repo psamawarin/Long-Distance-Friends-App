@@ -132,7 +132,7 @@
     - Design inspiration: the animated ASCII error pages (`frontend/src/components/ErrorScreen.jsx`) were inspired by [Lost In Space 404](https://www.ascii-magic.com/ascii/page-404) by Kailash on ASCII Magic. No art or code was copied.
 - Known limitations:
     - The initial version supports text updates only. Photos, real-time chat, delayed letters, achievements, group networks, and availability overlap are not included in the scope.
-    - New updates, invites, and accepted invites appear only after reloading or reopening a page.
+    - The Connections and Timeline pages refresh every 20 seconds (paused in background tabs), so new updates and invites can take up to 20 seconds to appear. There are no push notifications.
     - A sent invite cannot be cancelled, it stays pending until the other user accepts or declines it.
     - There are no unread markers for updates.
     - PostgreSQL and Docker Desktop are required for local development.
