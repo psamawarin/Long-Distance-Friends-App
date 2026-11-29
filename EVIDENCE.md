@@ -139,6 +139,38 @@ pytest tests/test_connections.py -v
 - Actual result: All 28 tests in `test_connections.py` passed. The complete backend suite passed with 138 tests.
 - Correction and rerun, if needed: none
 
+### Extra sign-up edge cases
+- Behaviour being checked: sign-up rejects unusual input with a 400 instead of crashing, and handles two people choosing the same name at the same moment.
+- Expected outcome, written before AI-generated test code: non-string values, odd time zone strings and a body that isn't a JSON object return 400 and create no user; the stored password hash verifies only the right password; if saving hits the database's unique rule (a simultaneous duplicate), sign-up returns 409 and creates no user.
+- Test reference and command, or manual steps: `backend/tests/test_signup_extra.py` (14 tests)
+    - `test_non_string_values_get_400_not_a_crash` (5 cases)
+    - `test_odd_timezone_strings_get_400_not_a_crash` (4 cases: empty string, `../etc/passwd`, `Europe`, `/UTC`)
+    - `test_json_body_that_is_not_an_object_gets_400` (3 cases)
+    - `test_stored_hash_verifies_the_right_password_only`
+    - `test_simultaneous_duplicate_signup_returns_409`
+```bash
+# run in backend/
+pytest tests/test_signup_extra.py -v
+```
+- Actual result: 14 passed (full backend suite: 76 passed when I added them)
+- Correction and rerun, if needed: these tests were written because Copilot's first time zone check caught only `ZoneInfoNotFoundError`, so odd inputs would have crashed with a 500. The check was later rewritten to an exact-name list, and the tests still pass.
+
+### Connections page
+- Behaviour being checked: the page shows an invite form and lists invites received, invites sent and current connections, with Accept, Decline and Remove (Remove asks for confirmation).
+- Expected outcome, written before AI-generated test code: invites split into the three lists; buttons are disabled while an action runs; errors appear in an alert; while the first load is running the page shows "Loading…" and not the empty-state messages.
+- Test reference and command, or manual steps: no automated frontend tests (the frontend has no test runner). Manual: `npm run build` in `frontend/`, code review of `Connections.jsx`, and a two-account run in the browser [fill in after your run].
+- Actual result: build passed (39 modules). [Add what you saw in the browser run.]
+- Correction and rerun, if needed: review found the page briefly showed "No pending invites" and "No connections yet" before the data arrived, and that `loading` was reset on every reload. Fixed by removing the extra `setLoading(true)` and hiding the lists while loading; rebuilt and passed.
+
+### Timeline page
+- Behaviour being checked: the page has an update form with a 100-character counter, lists updates newest first with times in the logged-in user's time zone, and shows Edit and Delete only on your own updates.
+- Expected outcome, written before AI-generated test code: the counter shows `n/100` and the box stops at 100; updates are sorted by `created_at` (newest first) in the page whatever order the backend sends; the author shows as "You" for your own updates; Edit and Delete are hidden on a friend's updates; Delete asks for confirmation.
+- Test reference and command, or manual steps: no automated frontend tests. Manual: `npm run build` in `frontend/`, code review of `Timeline.jsx`, and a two-account run in the browser [fill in after your run]. The backend rules behind it are covered by `test_updates.py` and `test_access_connections.py`.
+- Actual result: build passed (41 modules once the page was wired into `Home.jsx`). [Add what you saw in the browser run.]
+- Correction and rerun, if needed: the page originally assumed `update.author` always exists. Added an `authorId` helper (`update.author?.id ?? update.author_id`) so it can't crash if the backend sends `author_id` instead, then rebuilt and passed.
+
+- Supporting evidence: `backend/tests/test_signup_extra.py` (14 tests), `backend/tests/test_updates.py`, the "Local time display" Node check, and the manual build and review checks for the Connections and Timeline pages above.
+
 ## Member contributions
 ### [Student name — each member writes their own entry]
 - My technical contribution: [what I implemented, tested, debugged or integrated]
