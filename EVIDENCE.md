@@ -44,6 +44,7 @@ pytest tests/test_auth.py tests/test_signup_extra.py -v
 ```
 - Actual result: 64 passed
 - Correction and rerun, if needed: At first the time zone check accepted "utc" and "asia/bangkok", so it was switched to accept only exact matches.
+- Additional correction found in review: Copilot's first `signup` caught only `ZoneInfoNotFoundError`. Odd inputs like `""` and `"../etc/passwd"` raise `ValueError` and `"Europe"` raises `IsADirectoryError`, so they would crash with a 500 instead of a 400. I added `tests/test_signup_extra.py` (14 tests, included in the 64 passed above) to cover them. The time zone check was later rewritten to accept only exact names from `zoneinfo.available_timezones()`, which also returns 400 for these inputs.
 
 ### Who can see updates
 - Behaviour being checked: An accepted connection's two members can access updates and their timeline. An unrelated logged-in user cannot access the connection or its updates. Pending, declined, and removed connections deny update access.
@@ -146,9 +147,17 @@ pytest tests/test_connections.py -v
 - My decision and reason: [what I accepted, corrected, rejected or changed; why]
 - Supporting evidence: [check or observation supporting that decision]
 
+### Sorawich Pimsen (Jay)
+- My technical contribution: Implemented sign-up (`User.set_password` and `POST /api/auth/signup`) and wrote extra sign-up tests; wrote `frontend/src/utils/time.js` (shows UTC times in each user's time zone); built the first version of the Connections page and the Timeline page; and built the updates backend (`routes/updates.py` with `tests/test_updates.py`). I used Copilot for first drafts, then reviewed, tested, fixed and integrated them.
+- References: commit `e513196` "Add signup endpoint and User.set_password"; `de367e1` "Add time.js for formatting UTC times in a user's time zone"; `53aff8c` "Add Timeline page and updates API calls"; branches `signup-endpoint`, `frontend-time-util`, `frontend-connections`, `frontend-timeline` and `backend-updates`; files `backend/tests/test_signup_extra.py`, `backend/routes/updates.py`, `backend/tests/test_updates.py` and `frontend/src/utils/time.js`. Login, logout and invitations were teammates' parts, and the page styling was later reworked by the team.
+- What I inspected: Copilot's sign-up validation, the loading logic on the Connections page, and the access helpers in `access.py` that the updates routes rely on, to confirm they check membership, accepted status and authorship.
+- My decision and reason: I accepted most of Copilot's sign-up code, but found that its time zone check caught only `ZoneInfoNotFoundError`, so odd input like an empty string or `"../etc/passwd"` would crash with a 500 instead of returning 400. I wrote tests for those cases (the check was later replaced by an exact-name list, which they still pass). I also fixed the Connections page flashing "No connections yet" before its data loaded, by adding a loading state.
+- Supporting evidence: `backend/tests/test_signup_extra.py` (odd time zone tests) and the "Local time display" check above.
+
 ## AI use
 - Tools used: GitHub Copilot and Claude Code
 - How they helped: [tasks they supported]
+- How they helped: Copilot generated first drafts of sign-up, `time.js`, the Connections and Timeline pages, the updates routes and tests. I also used Claude to write prompts, review the output, spot the time zone bug and plan the checks.
 
 ## User feedback
 - User role: [intended user or clearly identified proxy]
@@ -164,3 +173,5 @@ pytest tests/test_connections.py -v
 - What remains unfinished: [behaviour and limitations]
 - What user feedback revealed: [brief takeaway or link to the entry above]
 - What we would improve next: [priorities]
+
+
