@@ -192,10 +192,21 @@ pytest tests/test_signup_extra.py -v
 - How they helped: Copilot generated first drafts of sign-up, `time.js`, the Connections and Timeline pages, the updates routes and tests. I also used Claude to write prompts, review the output, spot the time zone bug and plan the checks.
 
 ## User feedback
-- User role: [intended user or clearly identified proxy]
-- Task attempted: [realistic task]
-- Observation: [what happened during usage]
-- Response: [change made, or reason no change was needed]
+### User1
+- User role: intended user
+- Task attempted: sign up, login, send an invite and send an update
+- Observation: the sign-up and login process was very simple and it was easy to navigate.
+- Response: No change was needed based on this feedback.
+### User2
+- User role: intended user
+- Task attempted: sign up, login, accept an invite, send an update and edit their update.
+- Observation: update does not apear when sent or edited.
+- Response: implement auto-refresher by having the pae poll every 20 seconds.
+### User3
+- User role: intended user
+- Task attempted: sign up, login, accept an invite and remove connection
+- Observation: removing connection does not immediatley stop user from accessing yhe removed connection timeline. 
+- Response: implement auto-refresher by having the pae poll every 20 seconds.
 
 ## Checkpoint update
 [Pending. Complete this section using the checkpoint instructions when released.]
