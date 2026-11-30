@@ -1,6 +1,6 @@
 """Connection invitation routes."""
 
-from datetime import timezone
+from datetime import datetime, timezone
 
 from flask import Blueprint, abort, g, request
 from sqlalchemy import and_, func, or_
@@ -21,10 +21,17 @@ def _connection_to_dict(connection: Connection) -> dict[str, object]:
     }
 
 
-def _connection_list_item(connection: Connection) -> dict[str, object]:
+def _connection_list_item(
+    connection: Connection, last_update_at: datetime | None
+) -> dict[str, object]:
     created_at = connection.created_at
     if created_at is not None and created_at.tzinfo is None:
         created_at = created_at.replace(tzinfo=timezone.utc)
+
+    if last_update_at is not None:
+        if last_update_at.tzinfo is None:
+            last_update_at = last_update_at.replace(tzinfo=timezone.utc)
+        last_update_at = last_update_at.astimezone(timezone.utc)
 
     return {
         "id": connection.id,
@@ -34,6 +41,7 @@ def _connection_list_item(connection: Connection) -> dict[str, object]:
         "recipient_id": connection.recipient_id,
         "status": connection.status,
         "created_at": created_at.isoformat() if created_at else None,
+        "last_update_at": last_update_at.isoformat() if last_update_at else None,
     }
 
 
@@ -71,8 +79,8 @@ def list_connections():
     pending_sent = []
     accepted = []
 
-    for connection, _last_update_at in connections:
-        item = _connection_list_item(connection)
+    for connection, last_update_at in connections:
+        item = _connection_list_item(connection, last_update_at)
         if connection.status == "pending":
             if connection.recipient_id == g.user.id:
                 pending_received.append(item)
