@@ -3,11 +3,11 @@
 from datetime import timezone
 
 from flask import Blueprint, abort, g, request
-from sqlalchemy import and_, or_
+from sqlalchemy import and_, func, or_
 from sqlalchemy.exc import IntegrityError
 
 from access import login_required
-from models import Connection, User, db
+from models import Connection, Update, User, db
 
 bp = Blueprint("connections", __name__, url_prefix="/api/connections")
 
@@ -40,9 +40,22 @@ def _connection_list_item(connection: Connection) -> dict[str, object]:
 @bp.get("")
 @login_required
 def list_connections():
+    latest_updates = (
+        db.select(
+            Update.connection_id,
+            func.max(Update.created_at).label("last_update_at"),
+        )
+        .group_by(Update.connection_id)
+        .subquery()
+    )
+
     connections = (
         db.session.execute(
-            db.select(Connection)
+            db.select(Connection, latest_updates.c.last_update_at)
+            .outerjoin(
+                latest_updates,
+                latest_updates.c.connection_id == Connection.id,
+            )
             .where(
                 or_(
                     Connection.requester_id == g.user.id,
@@ -51,7 +64,6 @@ def list_connections():
             )
             .order_by(Connection.created_at.desc(), Connection.id.desc())
         )
-        .scalars()
         .all()
     )
 
@@ -59,7 +71,7 @@ def list_connections():
     pending_sent = []
     accepted = []
 
-    for connection in connections:
+    for connection, _last_update_at in connections:
         item = _connection_list_item(connection)
         if connection.status == "pending":
             if connection.recipient_id == g.user.id:
