@@ -21,6 +21,12 @@ def _connection_to_dict(connection: Connection) -> dict[str, object]:
     }
 
 
+def _as_utc(timestamp: datetime) -> datetime:
+    if timestamp.tzinfo is None:
+        timestamp = timestamp.replace(tzinfo=timezone.utc)
+    return timestamp.astimezone(timezone.utc)
+
+
 def _connection_list_item(
     connection: Connection, last_update_at: datetime | None
 ) -> dict[str, object]:
@@ -29,9 +35,7 @@ def _connection_list_item(
         created_at = created_at.replace(tzinfo=timezone.utc)
 
     if last_update_at is not None:
-        if last_update_at.tzinfo is None:
-            last_update_at = last_update_at.replace(tzinfo=timezone.utc)
-        last_update_at = last_update_at.astimezone(timezone.utc)
+        last_update_at = _as_utc(last_update_at)
 
     return {
         "id": connection.id,
@@ -77,7 +81,7 @@ def list_connections():
 
     pending_received = []
     pending_sent = []
-    accepted = []
+    accepted: list[tuple[datetime, int, dict[str, object]]] = []
 
     for connection, last_update_at in connections:
         item = _connection_list_item(connection, last_update_at)
@@ -87,12 +91,15 @@ def list_connections():
             else:
                 pending_sent.append(item)
         elif connection.status == "accepted":
-            accepted.append(item)
+            sort_timestamp = _as_utc(last_update_at or connection.created_at)
+            accepted.append((sort_timestamp, connection.id, item))
+
+    accepted.sort(key=lambda item: (item[0], item[1]), reverse=True)
 
     return {
         "pending_received": pending_received,
         "pending_sent": pending_sent,
-        "accepted": accepted,
+        "accepted": [item for _, _, item in accepted],
     }, 200
 
 

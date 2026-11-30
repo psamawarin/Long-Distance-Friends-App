@@ -1,9 +1,11 @@
 """Integration tests for sending connection invitations."""
 
+from datetime import datetime, timezone
+
 import pytest
 from werkzeug.security import generate_password_hash
 
-from models import Connection, User, db
+from models import Connection, Update, User, db
 
 
 PASSWORD = "test-password-0001"
@@ -273,6 +275,81 @@ def test_list_connections_separates_pending_and_accepted(app):
             + response.json["accepted"]
         )
     )
+
+
+def test_list_connections_sorts_accepted_by_latest_update(app):
+    alice = create_user("test_alice")
+    bob = create_user("test_bob")
+    carol = create_user("test_carol")
+    dave = create_user("test_dave")
+    erin = create_user("test_erin")
+    older_id = Connection(
+        requester=alice,
+        recipient=bob,
+        status="accepted",
+        created_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
+    )
+    newer_id = Connection(
+        requester=alice,
+        recipient=carol,
+        status="accepted",
+        created_at=datetime(2026, 1, 2, tzinfo=timezone.utc),
+    )
+    newest_update = Connection(
+        requester=alice,
+        recipient=dave,
+        status="accepted",
+        created_at=datetime(2026, 1, 3, tzinfo=timezone.utc),
+    )
+    no_updates = Connection(
+        requester=alice,
+        recipient=erin,
+        status="accepted",
+        created_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
+    )
+    db.session.add_all([older_id, newer_id, newest_update, no_updates])
+    db.session.flush()
+
+    tied_latest_at = datetime(2026, 3, 1, tzinfo=timezone.utc)
+    db.session.add_all(
+        [
+            Update(
+                author=carol,
+                connection=newer_id,
+                body="newer id latest",
+                created_at=tied_latest_at,
+            ),
+            Update(
+                author=bob,
+                connection=older_id,
+                body="older id latest",
+                created_at=tied_latest_at,
+            ),
+            Update(
+                author=dave,
+                connection=newest_update,
+                body="newest update",
+                created_at=datetime(2026, 3, 2, tzinfo=timezone.utc),
+            ),
+        ]
+    )
+    db.session.commit()
+
+    alice_client = app.test_client()
+    login(alice_client, alice.username)
+    response = alice_client.get("/api/connections")
+
+    assert response.status_code == 200
+    accepted = response.json["accepted"]
+    assert [item["id"] for item in accepted] == [
+        newest_update.id,
+        newer_id.id,
+        older_id.id,
+        no_updates.id,
+    ]
+    assert accepted[1]["last_update_at"].endswith("+00:00")
+    assert accepted[2]["last_update_at"].endswith("+00:00")
+    assert accepted[3]["last_update_at"] is None
 
 
 def test_list_connections_excludes_declined_and_removed(app):
