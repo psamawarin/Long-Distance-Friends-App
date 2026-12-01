@@ -186,6 +186,13 @@ pytest tests/test_signup_extra.py -v
 - My decision and reason: I accepted most of Copilot's sign-up code, but found that its time zone check caught only `ZoneInfoNotFoundError`, so odd input like an empty string or `"../etc/passwd"` would crash with a 500 instead of returning 400. I wrote tests for those cases (the check was later replaced by an exact-name list, which they still pass). I also fixed the Connections page flashing "No connections yet" before its data loaded, by adding a loading state.
 - Supporting evidence: `backend/tests/test_signup_extra.py` (odd time zone tests) and the "Local time display" check above.
 
+### Rarinthorn Sirivallop (Renee)
+- My technical contribution: Implemented the backend connection workflow: send and list invitations, accept or decline pending invitations, and remove accepted connections. Sending checks for a pending invitation in either direction and blocks invites to yourself or an already-connected user. Listing returns only my relevant invitations and accepted connections.
+- References: [relevant code, tests or commits; identify your part in any shared work]
+- What I inspected: [part of my work or an AI suggestion I reviewed]
+- My decision and reason: [what I accepted, corrected, rejected or changed; why]
+- Supporting evidence: [check or observation supporting that decision]
+
 ## AI use
 - Tools used: GitHub Copilot and Claude Code
 - How they helped: [tasks they supported]
