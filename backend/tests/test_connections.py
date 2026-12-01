@@ -352,6 +352,83 @@ def test_list_connections_sorts_accepted_by_latest_update(app):
     assert accepted[3]["last_update_at"] is None
 
 
+def test_list_connections_order_ignores_edits_and_recalculates_after_delete(app):
+    alice = create_user("test_alice")
+    bob = create_user("test_bob")
+    carol = create_user("test_carol")
+    first_connection = Connection(
+        requester=alice,
+        recipient=bob,
+        status="accepted",
+        created_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
+    )
+    second_connection = Connection(
+        requester=alice,
+        recipient=carol,
+        status="accepted",
+        created_at=datetime(2026, 1, 2, tzinfo=timezone.utc),
+    )
+    db.session.add_all([first_connection, second_connection])
+    db.session.flush()
+
+    older_update = Update(
+        author=alice,
+        connection=first_connection,
+        body="older update",
+        created_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        updated_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
+    )
+    second_latest_update = Update(
+        author=alice,
+        connection=second_connection,
+        body="second connection latest",
+        created_at=datetime(2026, 1, 2, tzinfo=timezone.utc),
+        updated_at=datetime(2026, 1, 2, tzinfo=timezone.utc),
+    )
+    newest_update = Update(
+        author=alice,
+        connection=first_connection,
+        body="first connection latest",
+        created_at=datetime(2026, 1, 3, tzinfo=timezone.utc),
+        updated_at=datetime(2026, 1, 3, tzinfo=timezone.utc),
+    )
+    db.session.add_all([older_update, second_latest_update, newest_update])
+    db.session.commit()
+
+    alice_client = app.test_client()
+    login(alice_client, alice.username)
+
+    initial_response = alice_client.get("/api/connections")
+    assert [item["id"] for item in initial_response.json["accepted"]] == [
+        first_connection.id,
+        second_connection.id,
+    ]
+
+    edit_response = alice_client.put(
+        f"/api/updates/{older_update.id}",
+        json={"body": "edited old update"},
+    )
+    assert edit_response.status_code == 200
+
+    after_edit = alice_client.get("/api/connections").json["accepted"]
+    assert [item["id"] for item in after_edit] == [
+        first_connection.id,
+        second_connection.id,
+    ]
+
+    delete_response = alice_client.delete(f"/api/updates/{newest_update.id}")
+    assert delete_response.status_code == 204
+
+    after_delete = alice_client.get("/api/connections").json["accepted"]
+    assert [item["id"] for item in after_delete] == [
+        second_connection.id,
+        first_connection.id,
+    ]
+    assert after_delete[1]["last_update_at"] == datetime(
+        2026, 1, 1, tzinfo=timezone.utc
+    ).isoformat()
+
+
 def test_list_connections_excludes_declined_and_removed(app):
     alice = create_user("test_alice")
     bob = create_user("test_bob")
