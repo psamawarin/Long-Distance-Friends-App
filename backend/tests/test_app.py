@@ -1,6 +1,6 @@
 import pytest
 from flask import Blueprint, abort
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DataError, IntegrityError
 
 from app import create_app
 from models import Connection, Update, User, db
@@ -106,5 +106,7 @@ def test_update_body_length_is_enforced(app, body):
     connection = Connection(requester=alice, recipient=bob, status="accepted")
     db.session.add(Update(author=alice, connection=connection, body=body))
 
-    with pytest.raises(IntegrityError):
+    # SQLite rejects both via the CHECK constraint (IntegrityError); PostgreSQL
+    # rejects an over-long body at the VARCHAR(100) column first (DataError).
+    with pytest.raises((IntegrityError, DataError)):
         db.session.commit()
