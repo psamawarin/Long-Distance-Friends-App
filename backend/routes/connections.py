@@ -31,8 +31,8 @@ def _connection_list_item(
     connection: Connection, last_update_at: datetime | None
 ) -> dict[str, object]:
     created_at = connection.created_at
-    if created_at is not None and created_at.tzinfo is None:
-        created_at = created_at.replace(tzinfo=timezone.utc)
+    if created_at is not None:
+        created_at = _as_utc(created_at)
 
     if last_update_at is not None:
         last_update_at = _as_utc(last_update_at)
