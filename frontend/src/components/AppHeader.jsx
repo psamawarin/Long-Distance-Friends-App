@@ -6,7 +6,7 @@ export default function AppHeader({ onLogout, loggingOut }) {
     <header className="app-header">
       <p className="app-brand">
         <Envelope className="app-logo" />
-        Long-Distance Friends
+        Avian Express
       </p>
       <button
         type="button"

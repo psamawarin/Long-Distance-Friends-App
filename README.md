@@ -1,4 +1,4 @@
-# Long-Distance Friends App (name pending)
+# Long-Distance Friends App (Avian Express)
 
 ## Team and purpose
 - Members:
