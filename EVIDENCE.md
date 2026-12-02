@@ -172,12 +172,6 @@ pytest tests/test_signup_extra.py -v
 - Supporting evidence: `backend/tests/test_signup_extra.py` (14 tests), `backend/tests/test_updates.py`, the "Local time display" Node check, and the manual build and review checks for the Connections and Timeline pages above.
 
 ## Member contributions
-### [Student name — each member writes their own entry]
-- My technical contribution: [what I implemented, tested, debugged or integrated]
-- References: [relevant code, tests or commits; identify your part in any shared work]
-- What I inspected: [part of my work or an AI suggestion I reviewed]
-- My decision and reason: [what I accepted, corrected, rejected or changed; why]
-- Supporting evidence: [check or observation supporting that decision]
 
 ### Sorawich Pimsen (Jay)
 - My technical contribution: Implemented sign-up (`User.set_password` and `POST /api/auth/signup`) and wrote extra sign-up tests; wrote `frontend/src/utils/time.js` (shows UTC times in each user's time zone); built the first version of the Connections page and the Timeline page; and built the updates backend (`routes/updates.py` with `tests/test_updates.py`). I used Copilot for first drafts, then reviewed, tested, fixed and integrated them.
@@ -192,6 +186,23 @@ pytest tests/test_signup_extra.py -v
 - What I inspected: [part of my work or an AI suggestion I reviewed]
 - My decision and reason: [what I accepted, corrected, rejected or changed; why]
 - Supporting evidence: [check or observation supporting that decision]
+
+### Samawarin Phakdeewanit (Patchy)
+- My technical contribution: Set up the project. Wrote the login, logout and session endpoints and the access-control helpers in access.py, with their tests. Built the frontend skeleton, error pages, landing page, auth layout and the final designs for all pages. Gathered users for testing and added auto-refresh polling after user feedback. Reviewed and merged teammates' branches.
+- References:
+    - commit `98078fe`: project set up
+    - commit `17c81bb`: add frontend skeleton
+    - commit `805592c`: add custom error page
+    - commit `5bbf30b`: sign up and login page
+    - commits `c0bba07` / `d515496`: add landing page
+    - commit `4247548`: add timeline design
+    - commit `922b3d8` : add connections page
+    - commit `dcb55b6`: add auto-refresh on connection and timeline pages
+    - files: `frontend/src/components/` (`ErrorScreen.jsx`, `ErrorBoundary.jsx`, `AuthLayout.jsx`, `AppHeader.jsx`, `OptionsMenu.jsx`, `Pigeon.jsx`, `Envelope.jsx`), `frontend/src/pages/Landing.jsx`, `frontend/src/utils/usePolling.js`, `frontend/src/utils/useNow.js`, `frontend/src/styles.css`
+    Jay built the first versions of the Connections and Timeline pages and time.js, and I redesigned both pages. The backend connection and update routes are teammates' work, and I reviewed and merged them
+- What I inspected: The generated auto-refresh (`usePolling.js` and how Connections and Timeline uses it). I checked what happens when the user loses access while the page keeps polling, and when the session ends during an action.
+- My decision and reason: I kept the polling design (every 20 seconds, only when tab is visible) and fixed 2 bugs. When a friend removed the connection, a poll request that has already started could finish afterwards and bring the timeline back. Now any request still running is canceled when access is lost. Also when user logs out, a 401 from Accept, Decline, Remove or Invite only showed "session ended" message. I added a shared endSession() so every 401 clears the lists the same way and stops any running requests
+- Supporting evidence: Manual checks on 2 browers, remove a connection from one and check that the other timeline clears and doesn't come back.
 
 ## AI use
 - Tools used: GitHub Copilot and Claude Code
