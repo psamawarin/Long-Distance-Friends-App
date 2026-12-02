@@ -825,9 +825,9 @@ button.link {
   }
 }
 
-/* Content lines up with the left of a 64rem area; the pigeon uses the space on the right */
+/* The cards sit in a centred 40rem column; the pigeon uses the space on the right */
 .cx-content {
-  max-width: 64rem;
+  max-width: 40rem;
   margin: 0 auto;
 }
 
@@ -1056,13 +1056,9 @@ button.link {
   margin-right: 1.5rem;
 }
 
-/* Below 1000px the pigeon would overlap the column, so the greeting moves
-   to a banner and the column is centred */
-@media (max-width: 1000px) {
-  .cx-content {
-    max-width: 40rem;
-  }
-
+/* Below ~1320px the pigeon and its bubble (~21rem wide) would overlap the
+   centred column, so the greeting moves to a banner */
+@media (max-width: 1320px) {
   .cx-mascot {
     display: none;
   }
