@@ -206,8 +206,19 @@ pytest tests/test_signup_extra.py -v
 
 ## AI use
 - Tools used: GitHub Copilot and Claude Code
-- How they helped: [tasks they supported]
-- How they helped: Copilot generated first drafts of sign-up, `time.js`, the Connections and Timeline pages, the updates routes and tests. I also used Claude to write prompts, review the output, spot the time zone bug and plan the checks.
+- How they helped:
+    - Jay: Copilot generated first drafts of sign-up, `time.js`, the Connections and Timeline pages, the updates routes and tests. I also used Claude to write prompts, review the output, spot the time zone bug and plan the checks.
+    - Patchy: Claude Code helped set up the project, login and drafted the auto-refresh (`usePolling.js`), helped with the frontend page designs.
+    - Renee: 
+- How we checked AI output:
+    - For each behaviour, we wrote the expected outcome before asking AI to write tests, so the tests checked our rules and behaviours.
+    - We ran `pytest` in `backend/` and `npm run build` in `frontend/` after AI changes, and frontend behaviour was checked by hand.
+    - We read and reviewed each AI-generated change before merging it.
+- What AI got wrong, and how we fixed it:
+    - Copilot's first sign-up time zone check caught only `ZoneInfoNotFoundError`, so inputs like `""` or `"../etc/passwd"` would crash with a 500. We added `tests/test_signup_extra.py`, then switched to an exact list of time zone names.
+    - The first Connections page showed "No connections yet" before its data had loaded. We added a loading state.
+    - The generated auto-refresh had two bugs. A poll that had already started could bring back a removed connection's timeline. A 401 from an action didn't clear the page. We now ignore requests still in progress when access is lost, and handle every 401 with a shared `endSession()`.
+- What stayed with us: the product scope, the data model, the authorization rules (who can see and change updates) and the 100-character limit were decided by the team. AI was told not to change them.
 
 ## User feedback
 ### User1

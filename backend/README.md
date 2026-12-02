@@ -59,7 +59,8 @@ To check that the API is up, call `GET /api/health`. It returns
 | `models.py` | `db`, `User`, `Connection`, `Update`, and database constraints |
 | `access.py` | Shared session helpers, `@login_required`, and the connection and update access checks |
 | `routes/auth.py` | Sign-up, login, logout, and current-user endpoints |
-| `routes/` (planned) | `connections.py`, `updates.py` |
+| `routes/connections.py` | Send, accept, decline, list, and remove connections |
+| `routes/updates.py` | Post, list, edit, and delete updates |
 | `tests/` | pytest suite |
 
 ## Data model
@@ -92,6 +93,46 @@ IANA name such as `Asia/Bangkok`.
 - A login lasts until the browser is closed (Flask's default session cookie).
 - In production, set `SESSION_COOKIE_SECURE=True` so the cookie is only sent over
   HTTPS. Leave it off locally, because the dev servers use plain HTTP.
+
+## Connection endpoints
+All connection endpoints need a login (401 otherwise).
+
+| Method and path | Success | Errors |
+|---|---|---|
+| `GET /api/connections` | 200 + `{pending_received, pending_sent, accepted}` | none |
+| `POST /api/connections` | 201 + connection (`pending`) | 400 body isn't JSON, recipient missing, or inviting yourself; 404 `User not found`; 409 `Invitation already pending` or `Already connected` |
+| `POST /api/connections/<id>/accept` | 200 + connection (`accepted`) | 403 not the invited user; 404 not found; 409 `Invitation is not pending` |
+| `POST /api/connections/<id>/decline` | 200 + connection (`declined`) | 403 not the invited user; 404 not found; 409 `Invitation is not pending` |
+| `DELETE /api/connections/<id>` | 200 + connection (`removed`) | 403 not part of the connection; 404 not found; 409 `Only accepted connections can be removed` |
+
+- The invite body is `{"recipient_username": "..."}`. `username` or a numeric
+  `recipient_id` also work.
+- A pending or accepted connection blocks a new invite in either direction. After a
+  decline or removal, either user can invite again.
+- The connection returned by invite, accept, decline and remove is
+  `{id, requester_id, recipient_id, status}`.
+- Each list item also includes the `requester` and `recipient` user objects,
+  `created_at`, and `last_update_at` (UTC, or `null` with no updates).
+- Pending lists are newest invite first. `accepted` is sorted by the newest update,
+  falling back to when the connection was created. Editing an update doesn't move
+  a connection up. Declined and removed connections aren't listed.
+
+## Update endpoints
+All update endpoints need a login (401 otherwise). Access is checked with the
+helpers in [Access control](#access-control).
+
+| Method and path | Success | Errors |
+|---|---|---|
+| `GET /api/connections/<id>/updates` | 200 + list of updates, newest first | 403 not a member or connection not active; 404 connection not found |
+| `POST /api/connections/<id>/updates` | 201 + update | 400 invalid body; 403 not a member or connection not active; 404 connection not found |
+| `PUT /api/updates/<id>` | 200 + update | 400 invalid body; 403 not your update or connection not active; 404 update not found |
+| `DELETE /api/updates/<id>` | 204 | 403 not your update or connection not active; 404 update not found |
+
+- The request body is `{"body": "..."}`. Whitespace at the start and end is trimmed,
+  and the result must be 1–100 characters.
+- The update object is `{id, connection_id, author_id, author, body, created_at, updated_at}`,
+  with `author` as a user object and timestamps in UTC (ISO 8601).
+- Updates with the same `created_at` are ordered by `id`, newest first.
 
 ## Authentication
 Sessions use Flask's signed cookie, which holds only the user's id. The cookie is
@@ -195,6 +236,8 @@ Use non-sensitive test data such as `test_alice` or `test_bob`.
 | `test_access.py` | sessions, `@login_required`, and the guard that every `/api` route needs a login |
 | `test_access_connections.py` | `get_connection_for_member` and `get_own_update` |
 | `test_auth.py`, `test_signup_extra.py` | sign-up, login, logout and `/me` |
+| `test_connections.py` | sending invitations (including duplicate and self-invite checks), accept, decline, remove, and the connection list (pending vs. accepted, newest-update ordering, declined and removed hidden) |
+| `test_updates.py` | posting and listing updates (newest first), body validation and the 100-character limit, editing and deleting only your own updates, and 401/403/404 on every update route |
 
 The access tests create users, connections and updates directly in the
 database, and call the helpers through a small test-only blueprint. They don't

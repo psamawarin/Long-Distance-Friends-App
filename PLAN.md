@@ -76,20 +76,26 @@ We reviewed the suggested plan and adjusted it:
         - API run: multiple connections per user, declined and re-sent invites, duplicate and self invites, private updates per connection, owner-only edit and delete, the 100-character limit, removed connections, and logout.
         - Time zones: real update timestamps shown correctly in each user's zone, including a moment that falls on different days in Bangkok and New York.
         - Browser walkthrough (headless Chrome, two users in different time zones, plus a phone-width view): landing, sign-up, login, invite, accept, timeline post/edit/delete, the other user's view, remove connection, and logout.
+    - Step 10: sort connections by latest update. Tested in `tests/test_connections.py`.
+        - `GET /api/connections` adds `created_at` and `last_update_at` (UTC) to every list item, and sorts `accepted` by the newest update, newest first.
+        - A connection with no updates falls back to its `created_at`. Editing an update doesn't move a connection; deleting the newest update moves it back.
+        - The Connections page keeps the order the backend sends.
     - Step 11: auto-refresh with `utils/usePolling.js` in `Connections.jsx` and `Timeline.jsx`. Checked with `npm run build`.
         - Both pages poll every 20 seconds. Polling pauses in background tabs.
         - Background refreshes show no loading text or error banner; a failed poll is retried on the next one.
         - The Connections page shows a message when an invite is accepted or declined, or a new invite arrives. A friend removing the connection is not announced.
         - If the friend removes the connection, the Timeline hides its postcards, shows "This connection was removed." and stops polling. If the session ends, both pages clear their data, show "Your session ended. Please log in again." and stop polling.
+        - Requests still in flight when access is lost or the session ends are ignored, so a late response can't bring old data back.
 - **Remaining**
-    - Step 10: sort connections by latest update.
-    - Step 11: two-browser check of auto-refresh.
-    - Step 12: rate limits.
+    - Step 12: rate limits on sending invites and posting or editing updates
 - **Revisions**
     - Fixed step 1 test setup: added `pytest.ini` and moved `db` into `models.py`.
     - All backend routes use the `/api` prefix.
     - Connection statuses are `pending`, `accepted`, `declined`, and `removed`; removing a connection changes its status instead of deleting it.
     - Tests use in-memory SQLite; PostgreSQL behaviour is checked manually.
+        - An update over 100 characters is rejected by both databases, but with different errors: SQLite fails the CHECK constraint (`IntegrityError`), while PostgreSQL fails the `VARCHAR(100)` column first (`DataError`). `tests/test_app.py` accepts either.
+    - All timestamps the API returns are converted to UTC before they're sent, including connection `created_at` and `last_update_at`.
+    - The app is named Avian Express; the header and `README.md` use the new name.
     - Agreed auth rules (checked by `tests/test_auth.py`):
         - Usernames: 3–30 letters, numbers, or `_` and are case-sensitive, so `Alice` and `alice` are different users.
         - Passwords: 8–64 characters, stored only as a salted hash.
