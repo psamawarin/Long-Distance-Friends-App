@@ -229,13 +229,13 @@ pytest tests/test_signup_extra.py -v
 ### User2
 - User role: intended user
 - Task attempted: sign up, login, accept an invite, send an update and edit their update.
-- Observation: update does not apear when sent or edited.
-- Response: implement auto-refresher by having the pae poll every 20 seconds.
+- Observation: update does not immediately apear when sent or edited.
+- Response: implement auto-refresher by having the page poll every 20 seconds.
 ### User3
 - User role: intended user
 - Task attempted: sign up, login, accept an invite and remove connection
-- Observation: removing connection does not immediatley stop user from accessing yhe removed connection timeline. 
-- Response: implement auto-refresher by having the pae poll every 20 seconds.
+- Observation: removing connection does not immediately stop user from accessing the removed connection timeline. 
+- Response: implement auto-refresher by having the page poll every 20 seconds.
 
 ## Checkpoint update
 [Pending. Complete this section using the checkpoint instructions when released.]
