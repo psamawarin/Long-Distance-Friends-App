@@ -6,6 +6,7 @@ from flask import Blueprint, g, request
 
 from access import get_connection_for_member, get_own_update, login_required
 from models import UPDATE_MAX_LENGTH, Update, db
+from rate_limits import limiter
 
 bp = Blueprint("updates", __name__, url_prefix="/api")
 
@@ -66,6 +67,8 @@ def list_updates(connection_id):
 
 @bp.post("/connections/<int:connection_id>/updates")
 @login_required
+@limiter.limit("30 per hour")
+@limiter.limit("5 per minute")
 def post_update(connection_id):
     connection = get_connection_for_member(connection_id)
     body, error = _validated_body()
@@ -84,6 +87,7 @@ def post_update(connection_id):
 
 @bp.put("/updates/<int:update_id>")
 @login_required
+@limiter.limit("30 per hour")
 def edit_update(update_id):
     update = get_own_update(update_id)
     body, error = _validated_body()

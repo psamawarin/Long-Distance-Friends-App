@@ -44,9 +44,9 @@ timeline, with the posting time shown in each user's local time zone.
     - Frontend: poll the existing list endpoints every 20 seconds, paused in background tabs.
     - Check with two browsers that new updates, edits, deletes, and invites appear without reloading, and that a removed connection or ended session stops polling.
 12. **Rate-limit invites and updates (Added after checkpoint)**:
-    - Backend: limit sending invites and posting/editing updates per user; return 429 as `{"error": "message"}`. Leave the polled list endpoints unlimited.
-    - Frontend: show the 429 message on the invite and compose forms.
-    - Check that the request after the limit returns 429 and normal use is not affected.
+    - Backend: limit invites, posting/editing updates per user, and login by IP and username; return 429 as `{"error": "Too many requests, try again later"}`. Leave the polled list endpoints unlimited.
+    - Frontend: the invite and compose forms display API error messages, including 429 responses.
+    - Check that requests beyond the configured limits return 429 and normal use is not affected.
 
 ## Plan review
 We reviewed the suggested plan and adjusted it:
@@ -81,6 +81,7 @@ We reviewed the suggested plan and adjusted it:
         - Background refreshes show no loading text or error banner; a failed poll is retried on the next one.
         - The Connections page shows a message when an invite is accepted or declined, or a new invite arrives. A friend removing the connection is not announced.
         - If the friend removes the connection, the Timeline hides its postcards, shows "This connection was removed." and stops polling. If the session ends, both pages clear their data, show "Your session ended. Please log in again." and stop polling.
+    - Step 12: Flask-Limiter protects invitation, update creation/editing, and login endpoints; rate-limit errors remain JSON. Read/list endpoints remain unlimited.
 - **Remaining**
     - Step 10: sort connections by latest update.
     - Step 11: two-browser check of auto-refresh.
@@ -114,3 +115,4 @@ We reviewed the suggested plan and adjusted it:
     - Logout clears the browser's cookie, but a copied session cookie stays valid until `SECRET_KEY` changes.
     - A 403 for someone else's connection or update reveals that the id exists.
     - Pages refresh by polling every 20 seconds, not in real time, so new updates and invites can take up to 20 seconds to appear.
+    - Rate limits use in-memory storage, so they reset on server restart and are not shared between workers.

@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 
 from access import login_required
 from models import Connection, User, db
+from rate_limits import limiter
 
 bp = Blueprint("connections", __name__, url_prefix="/api/connections")
 
@@ -123,6 +124,7 @@ def remove_connection(connection_id):
 
 @bp.post("")
 @login_required
+@limiter.limit("10 per hour")
 def send_invitation():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):

@@ -15,6 +15,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from access import login_required, login_user, logout_user
 from models import User, db
+from rate_limits import limiter, login_rate_limit_key
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -84,6 +85,7 @@ def signup():
 
 
 @bp.post("/login")
+@limiter.limit("5 per minute", key_func=login_rate_limit_key)
 def login():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):

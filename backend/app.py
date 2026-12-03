@@ -5,6 +5,7 @@ from werkzeug.exceptions import HTTPException
 
 from config import Config
 from models import db
+from rate_limits import limiter
 from routes.auth import bp as auth_bp
 from routes.connections import bp as connections_bp
 from routes.updates import bp as updates_bp
@@ -16,6 +17,7 @@ DEFAULT_ERROR_MESSAGES = {
     404: "not found",
     405: "method not allowed",
     409: "conflict",
+    429: "Too many requests, try again later",
 }
 
 
@@ -29,6 +31,8 @@ def json_error(error: HTTPException) -> tuple[dict[str, str], int]:
     message = error.description
     if not message or message == type(error).description:
         message = DEFAULT_ERROR_MESSAGES.get(code, error.name.lower())
+    if code == 429:
+        message = DEFAULT_ERROR_MESSAGES[429]
     return {"error": message}, code
 
 
@@ -38,6 +42,7 @@ def create_app(config_overrides: dict[str, object] | None = None) -> Flask:
     if config_overrides:
         app.config.update(config_overrides)
     db.init_app(app)
+    limiter.init_app(app)
     app.register_blueprint(auth_bp)
     app.register_blueprint(connections_bp)
     app.register_blueprint(updates_bp)

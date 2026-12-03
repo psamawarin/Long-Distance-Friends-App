@@ -173,11 +173,23 @@ this order:
 
 ## Errors
 Every API error is JSON: `{"error": "message"}`. `app.py` registers handlers for
-400, 403, 404, 405 and 409.
+400, 403, 404, 405, 409 and 429.
 - `abort(409, "Already connected")` sends that message.
 - A bare `abort(404)`, an unknown URL or a wrong method gets a short default,
   such as `"not found"` or `"method not allowed"`.
 - The 401 from `@login_required` uses the same format.
+- Rate-limit errors return `{"error": "Too many requests, try again later"}`.
+
+## Rate limits
+Authenticated write routes are limited per user id: sending invitations is
+limited to 10 per hour; posting updates is limited to 5 per minute and 30 per
+hour; editing updates is limited to 30 per hour. Login is limited to 5 attempts
+per minute for each IP-address-and-username pair. Read/list routes are not
+rate-limited so the frontend's polling continues to work.
+
+Limits use in-memory storage. They reset when the server restarts and are not
+shared between worker processes, which is acceptable for this project's current
+single-process development setup.
 
 ## Tests
 ```powershell
@@ -207,7 +219,7 @@ database-specific behaviour manually against the Docker database.
 ## Known limitations
 - Logout clears the browser's cookie, but a copy of an old cookie stays valid
   until `SECRET_KEY` changes, because the server keeps no list of sessions.
-- There is no rate limiting on login.
+- In-memory rate limits reset on server restart and are not shared across workers.
 - A logged-in user who asks for someone else's connection or update gets 403,
   not 404, so they can tell that the id exists. They learn nothing else about it.
 - There are no migrations yet: `init-db` only creates missing tables.

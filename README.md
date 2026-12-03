@@ -135,5 +135,7 @@
     - The Connections and Timeline pages refresh every 20 seconds (paused in background tabs), so new updates and invites can take up to 20 seconds to appear. There are no push notifications.
     - A sent invite cannot be cancelled, it stays pending until the other user accepts or declines it.
     - There are no unread markers for updates.
+    - Rate limits use in-memory storage: they reset when the backend restarts
+      and are not shared between worker processes.
     - PostgreSQL and Docker Desktop are required for local development.
     - Time zone display depends on the time zone selected by each user.
