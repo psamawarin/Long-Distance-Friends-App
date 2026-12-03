@@ -181,11 +181,44 @@ pytest tests/test_signup_extra.py -v
 - Supporting evidence: `backend/tests/test_signup_extra.py` (odd time zone tests) and the "Local time display" check above.
 
 ### Rarinthorn Sirivallop (Renee)
-- My technical contribution: Implemented the backend connection workflow: send and list invitations, accept or decline pending invitations, and remove accepted connections. Sending checks for a pending invitation in either direction and blocks invites to yourself or an already-connected user. Listing returns only my relevant invitations and accepted connections.
-- References: [relevant code, tests or commits; identify your part in any shared work]
-- What I inspected: [part of my work or an AI suggestion I reviewed]
-- My decision and reason: [what I accepted, corrected, rejected or changed; why]
-- Supporting evidence: [check or observation supporting that decision]
+- My technical contribution: Implemented backend connection routes for sending/listing invites, accepting/declining, and removing accepted connections. Invites reject self-invites, existing connections, and pending invites in either direction. Listing returns only the user's connections; a grouped `max(Update.created_at)` subquery and outer join provide nullable UTC ISO `last_update_at`. Accepted connections sort by this timestamp, falling back to `Connection.created_at`, then descending ID; pending order is unchanged.
+
+- References: 
+
+**From `connections.py`**
+
+**line 54 : `list_connections`**  
+  Lists the logged-in user’s received and sent pending invitations, plus accepted connections. Accepted connections are ordered by their most recent update.
+
+**line 119 : `accept_invitation`**  
+  Lets the invited user accept a pending invitation, changing its status to `accepted`.
+
+**line 128 : `decline_invitation`**  
+  Lets the invited user decline a pending invitation, changing its status to `declined`.
+
+**line 137 : `remove_connection`**  
+  Lets either member remove an accepted connection by changing its status to `removed`, while retaining the record.
+
+**line 153 : `send_invitation`**  
+  Creates a pending invitation and rejects self-invites, duplicate pending invitations in either direction, and invites to users who are already connected.
+
+**line 30 : `_connection_list_item`**
+  serializes last_update_at as a UTC ISO timestamp or null.
+
+**line 280 : `test_list_connections_sorts_accepted_by_latest_update`** 
+  covers latest-update ordering, the no-update fallback, and ties.
+
+**line 255 : `test_list_connections_order_ignores_edits_and_recalculates_after_delete`**
+  covers editing an older update and deleting the newest one.
+
+**Tests from `test_connections.py`**  
+  Covers the invitation and connection routes, including authorization, status changes, listing and ordering, and duplicate prevention.
+
+- What I inspected: The connection statuses and relationships in `models.py`, authentication and access rules, and the backend test fixtures and error-response conventions. For latest-update sorting, I also checked the `Update.created_at` and `Connection.created_at` fields, the update edit/delete behavior, and the existing connection-list query and tests.
+
+- My decision and reason: I kept removed connections with status `removed` instead of deleting them, so their history remains while access is blocked. Users can send a new invite after a decline or removal, but not while an invite is pending or they are already connected. Only the invited person can accept or decline, and either member can remove an accepted connection. For sorting, I used `created_at`, not `updated_at`, so editing an old update won't move a friend to the top. The latest update is recalculated for each request, so deleting the newest one makes the next-newest count. Connections with no updates use `Connection.created_at`. I did not add `accepted_at` or change the data model, and pending invite order stays the same.
+
+- Supporting evidence: Connection tests cover authentication, duplicate prevention, access rules, filtering, and sorting, including fallbacks, ties, edits, and deletes. After correcting a test fixture, all 30 connection tests and 157 backend tests passed.
 
 ### Samawarin Phakdeewanit (Patchy)
 - My technical contribution: Set up the project. Wrote the login, logout and session endpoints and the access-control helpers in access.py, with their tests. Built the frontend skeleton, error pages, landing page, auth layout and the final designs for all pages. Gathered users for testing and added auto-refresh polling after user feedback. Reviewed and merged teammates' branches.
