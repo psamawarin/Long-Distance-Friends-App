@@ -24,7 +24,6 @@ test_api_routes_require_login PASSED
     - `test_session_persists_across_requests`
     - `test_logout_invalidates_the_session`
     - `test_logout_only_affects_that_client`
-    - `test_logout_only_affects_that_client`
     - `test_sessions_are_isolated_between_clients`
 ```bash
 # run in backend/
@@ -70,8 +69,40 @@ pytest tests/test_access_connections.py -v
     - `test_friend_cannot_change_the_other_users_update`
     - `test_author_cannot_change_update_once_connection_is_inactive`
     - `test_missing_update_gets_404`
+```bash
+# run in backend/
+pytest tests/test_access_connections.py -v
+```
 - Actual result: All 23 passed
 - Correction and rerun, if needed: none
+
+### Posting, editing and deleting updates
+- Behaviour being checked: connected users can post, list, edit and delete short text updates on their connection, and the update rules are enforced on every route.
+- Expected outcome, written before AI-generated test code: an update is 1–100 characters; empty, whitespace-only, non-string, too-long and non-JSON bodies return 400. Updates are listed newest first (by `created_at`, then id). Logged-out requests return 401, outsiders and inactive connections return 403, unknown ids return 404, and only the author can edit or delete.
+- Test reference and command, or manual steps: `backend/tests/test_updates.py`
+    - `test_connected_users_create_and_read_updates_and_list_is_newest`
+    - `test_list_sorts_by_created_at_then_id`
+    - `test_empty_whitespace_and_non_string_bodies_are_rejected`
+    - `test_body_length_limits`
+    - `test_non_json_body_is_rejected`
+    - `test_logged_out_requests_get_401_on_all_routes`
+    - `test_unrelated_user_gets_403_on_all_routes`
+    - `test_inactive_connections_forbid_both_users_on_all_routes`
+    - `test_unknown_connection_and_update_ids_return_404`
+    - `test_owner_can_edit_and_delete_friend_cannot`
+```bash
+# run in backend/
+pytest tests/test_updates.py -v
+```
+- Actual result: 17 passed.
+- Correction and rerun, if needed: none. The 100-character limit is also enforced by the database; `tests/test_app.py` accepts the different errors SQLite and PostgreSQL raise.
+
+### Local time display
+- Behaviour being checked: update times and each friend's local time are shown in the right time zone for each user.
+- Expected outcome, written before AI-generated test code: the API returns UTC timestamps, and the page shows them in the logged-in user's time zone, so the same update can fall on different days for two friends.
+- Test reference and command, or manual steps: no automated frontend tests. Manual on browser on step 9: test accounts in Bangkok, London, New York and UTC posted real updates through the Vite proxy against PostgreSQL, and the times were compared in each user's view.
+- Actual result: times were shown correctly in each user's zone.
+- Correction and rerun, if needed: timestamps from the API were not all in UTC at first; connection `created_at` and `last_update_at` were changed to be sent as UTC (commits `d2e8019`, `9083302`).
 
 ### Sending connection invitations
 - Behaviour being checked: A logged-in user can send an invitation to another user, while invalid, duplicate, pending, accepted, and self-invitations are rejected correctly.
@@ -158,18 +189,16 @@ pytest tests/test_signup_extra.py -v
 ### Connections page
 - Behaviour being checked: the page shows an invite form and lists invites received, invites sent and current connections, with Accept, Decline and Remove (Remove asks for confirmation).
 - Expected outcome, written before AI-generated test code: invites split into the three lists; buttons are disabled while an action runs; errors appear in an alert; while the first load is running the page shows "Loading…" and not the empty-state messages.
-- Test reference and command, or manual steps: no automated frontend tests (the frontend has no test runner). Manual: `npm run build` in `frontend/`, code review of `Connections.jsx`, and a two-account run in the browser [fill in after your run].
-- Actual result: build passed (39 modules). [Add what you saw in the browser run.]
+- Test reference and command, or manual steps: no automated frontend tests (the frontend has no test runner). Manual: `npm run build` in `frontend/`, code review of `Connections.jsx`, and a two-account run in the browser on step 9.
+- Actual result: build passed (39 modules). In the browser run, invite, accept and remove worked for both users and each list updated.
 - Correction and rerun, if needed: review found the page briefly showed "No pending invites" and "No connections yet" before the data arrived, and that `loading` was reset on every reload. Fixed by removing the extra `setLoading(true)` and hiding the lists while loading; rebuilt and passed.
 
 ### Timeline page
 - Behaviour being checked: the page has an update form with a 100-character counter, lists updates newest first with times in the logged-in user's time zone, and shows Edit and Delete only on your own updates.
 - Expected outcome, written before AI-generated test code: the counter shows `n/100` and the box stops at 100; updates are sorted by `created_at` (newest first) in the page whatever order the backend sends; the author shows as "You" for your own updates; Edit and Delete are hidden on a friend's updates; Delete asks for confirmation.
-- Test reference and command, or manual steps: no automated frontend tests. Manual: `npm run build` in `frontend/`, code review of `Timeline.jsx`, and a two-account run in the browser [fill in after your run]. The backend rules behind it are covered by `test_updates.py` and `test_access_connections.py`.
-- Actual result: build passed (41 modules once the page was wired into `Home.jsx`). [Add what you saw in the browser run.]
+- Test reference and command, or manual steps: no automated frontend tests. Manual: `npm run build` in `frontend/`, code review of `Timeline.jsx`, and a two-account run in the browser on step 9. The backend rules behind it are covered by `test_updates.py` and `test_access_connections.py`.
+- Actual result: build passed (41 modules once the page was wired into `Home.jsx`). In the browser run, post, edit and delete worked, and the friend's view showed the updates without Edit or Delete.
 - Correction and rerun, if needed: the page originally assumed `update.author` always exists. Added an `authorId` helper (`update.author?.id ?? update.author_id`) so it can't crash if the backend sends `author_id` instead, then rebuilt and passed.
-
-- Supporting evidence: `backend/tests/test_signup_extra.py` (14 tests), `backend/tests/test_updates.py`, the "Local time display" Node check, and the manual build and review checks for the Connections and Timeline pages above.
 
 ## Member contributions
 
@@ -235,14 +264,14 @@ pytest tests/test_signup_extra.py -v
     Jay built the first versions of the Connections and Timeline pages and time.js, and I redesigned both pages. The backend connection and update routes are teammates' work, and I reviewed and merged them
 - What I inspected: The generated auto-refresh (`usePolling.js` and how Connections and Timeline uses it). I checked what happens when the user loses access while the page keeps polling, and when the session ends during an action.
 - My decision and reason: I kept the polling design (every 20 seconds, only when tab is visible) and fixed 2 bugs. When a friend removed the connection, a poll request that has already started could finish afterwards and bring the timeline back. Now any request still running is canceled when access is lost. Also when user logs out, a 401 from Accept, Decline, Remove or Invite only showed "session ended" message. I added a shared endSession() so every 401 clears the lists the same way and stops any running requests
-- Supporting evidence: Manual checks on 2 browers, remove a connection from one and check that the other timeline clears and doesn't come back.
+- Supporting evidence: Manual checks on 2 browsers, remove a connection from one and check that the other timeline clears and doesn't come back.
 
 ## AI use
 - Tools used: GitHub Copilot and Claude Code
 - How they helped:
     - Jay: Copilot generated first drafts of sign-up, `time.js`, the Connections and Timeline pages, the updates routes and tests. I also used Claude to write prompts, review the output, spot the time zone bug and plan the checks.
     - Patchy: Claude Code helped set up the project, login and drafted the auto-refresh (`usePolling.js`), helped with the frontend page designs.
-    - Renee: 
+    - Renee: Copilot helped implement the connection endpoints (sending, listing, accepting, declining, removing), validation checks (duplicates, authorization, status), latest-update sorting for accepted connections, expose last_update_at, and add test reviews.
 - How we checked AI output:
     - For each behaviour, we wrote the expected outcome before asking AI to write tests, so the tests checked our rules and behaviours.
     - We ran `pytest` in `backend/` and `npm run build` in `frontend/` after AI changes, and frontend behaviour was checked by hand.
@@ -271,12 +300,24 @@ pytest tests/test_signup_extra.py -v
 - Response: implement auto-refresher by having the page poll every 20 seconds.
 
 ## Checkpoint update
-[Pending. Complete this section using the checkpoint instructions when released.]
+After the Project Checkpoint session, we decided to add 3 more steps to our plan:
+- Step 10: Sort connections by latest update (Completed)
+- Step 11: Auto-refresh the Connections and Timeline pages (Completed)
+- Step 12: Rate-limit invites and updates (Not Completed)
 
 ## Final status
-- What works: [completed behaviour and links to supporting checks]
-- What remains unfinished: [behaviour and limitations]
-- What user feedback revealed: [brief takeaway or link to the entry above]
-- What we would improve next: [priorities]
+- What works:
+    - Sign-up, login and logout with sessions.
+    - Invites by username: send, accept, decline and remove, with connections sorted by latest update.
+    - Private updates: post, edit and delete, up to 100 characters, visible only to the two connected users and only author can edit.
+    - Times shown in each user's own time zone.
+    - Connections and Timeline pages refresh every 20 seconds while the tab is visible.
+    - All 157 backend tests pass (`pytest` in `backend/`) and the frontend builds (`npm run build` in `frontend/`).
+- What remains unfinished:
+    - Rate limits on sending invites and posting or editing updates (PLAN.md step 12).
+    - The frontend has no automated tests; it was checked by build, code review and manual browser runs.
+    - Updates can take up to 20 seconds to appear, there are no notifications or unread markers, and a sent invite cannot be cancelled.
+- What user feedback revealed: sign-up and login were easy, but users wanted updates to show up without reloading the page, so we added auto-refresh.
+- What we would improve next: rate limits, cancelling sent invites, automated tests for frontend and other features that wasn't in this scope (snail mail).
 
 
